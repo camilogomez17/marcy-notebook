@@ -1,4 +1,5 @@
 import type { Root } from "mdast";
+import type { Element, Root as HtmlRoot } from "hast";
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
@@ -33,6 +34,58 @@ function remarkLesson() {
         children: [{ type: "image", url: url.replaceAll("&amp;", "&"), alt }],
       };
     }
+  };
+}
+
+function element(tagName: string, properties: Element["properties"], children: Element["children"]): Element {
+  return { type: "element", tagName, properties, children };
+}
+
+function headingText(node: Element["children"][number]): string {
+  if (node.type === "text") return node.value;
+  if (node.type === "element") return node.children.map(headingText).join("");
+  return "";
+}
+
+const headingPunctuation = new RegExp("[^\\p{L}\\p{N} _-]", "gu");
+
+function rehypeReadingSections() {
+  return (tree: HtmlRoot) => {
+    const sections: Element[] = [];
+    const contents: Element[] = [];
+    const ids = new Set<string>();
+    let current = element("section", { className: ["reading-section"] }, []);
+
+    for (const node of tree.children) {
+      if (node.type === "element" && /^h[2-6]$/.test(node.tagName)) {
+        const title = headingText(node);
+        const base = title.toLowerCase().trim().replace(headingPunctuation, "").replace(/ +/g, "-") || "section";
+        let id = base;
+        for (let count = 1; ids.has(id); count++) id = base + "-" + count;
+        ids.add(id);
+        node.properties.id = id;
+
+        if (node.tagName === "h2" || node.tagName === "h3") {
+          if (current.children.some((child) => child.type === "element")) sections.push(current);
+          current = element("section", { className: ["reading-section"], ariaLabelledBy: [id] }, []);
+          contents.push(element("li", { className: [node.tagName === "h3" ? "contents-subheading" : "contents-heading"] }, [
+            element("a", { href: "#" + id }, [{ type: "text", value: title }]),
+          ]));
+        }
+      }
+
+      if (node.type === "element" || node.type === "text") current.children.push(node);
+    }
+
+    if (current.children.length) sections.push(current);
+
+    const stream = element("div", { className: ["reading-sections"], tabIndex: 0, role: "region", ariaLabel: "Lesson text" }, sections);
+    const sidebar = contents.length ? [element("nav", { className: ["article-contents"], ariaLabel: "On this page" }, [
+      element("p", {}, [{ type: "text", value: "On this page" }]),
+      element("ul", {}, contents),
+    ])] : [];
+
+    tree.children = [element("div", { className: ["reading-body"] }, [...sidebar, stream])];
   };
 }
 
@@ -72,7 +125,7 @@ export default function LessonMarkdown({ lesson, markdown }: { lesson: Topic; ma
   return (
     <Markdown
       remarkPlugins={[remarkGfm, remarkLesson]}
-      rehypePlugins={[rehypeHighlight]}
+      rehypePlugins={[rehypeReadingSections, rehypeHighlight]}
       skipHtml
       urlTransform={(value) => {
         try {
