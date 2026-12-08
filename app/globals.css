@@ -46,11 +46,13 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
 .book-cover {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   aspect-ratio: 3 / 4;
   border: 1px solid var(--text);
   border-radius: .18rem .55rem .55rem .18rem;
-  background: var(--page);
+  color: #000;
+  background: #fff;
   box-shadow: .23rem .26rem 0 var(--page), .28rem .31rem 0 var(--text),
               .4rem .45rem 0 var(--page), .45rem .5rem 0 var(--text);
   padding: clamp(.7rem, 3.3vw, 2rem);
@@ -59,8 +61,13 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
 .book-cover::before {
   position: absolute;
   inset: 0 auto 0 clamp(.35rem, 1vw, .7rem);
-  border-left: 1px solid var(--border);
+  border-left: 1px solid #ccc;
   content: "";
+}
+.book-cover img {
+  width: 70%;
+  max-width: 7rem;
+  height: auto;
 }
 .book-cover h2 {
   font: 500 clamp(1.05rem, 3.5vw, 2rem)/1.1 Georgia, serif;

@@ -1,5 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { books } from "@/lib/curriculum";
+
+const logos: Record<string, string> = {
+  python: "/book-logos/python.svg",
+  javascript: "/book-logos/javascript.svg",
+};
 
 export default function Home() {
   return (
@@ -8,7 +14,9 @@ export default function Home() {
       <nav className="book-row" aria-label="Curriculum books">
         {books.filter((book) => book.pages.length > 0).map((book) => (
           <Link className="book-cover" key={book.slug} href={`/books/${book.slug}`}>
-            <h2>{book.title}</h2>
+            {logos[book.slug] ? (
+              <Image src={logos[book.slug]} alt={book.title} width={128} height={128} unoptimized />
+            ) : <h2>{book.title}</h2>}
           </Link>
         ))}
       </nav>
