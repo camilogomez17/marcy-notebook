@@ -47,20 +47,16 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
 
 .tracks h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: .75rem; }
 .tracks ul { list-style: none; }
-.tracks li { padding: .3rem 0; }
-.tracks summary {
-  display: flex;
-  align-items: baseline;
-  gap: .5rem;
-  list-style: none;
-  cursor: pointer;
-  font-weight: 600;
-}
-.tracks summary::-webkit-details-marker { display: none; }
-.tracks summary::before { content: "+" / ""; flex: 0 0 1ch; }
-.tracks details[open] > summary::before { content: "−" / ""; }
-.tracks details > ul { margin-left: .55rem; padding-left: .9rem; border-left: 1px solid var(--border); }
-.module-introduction { display: inline-block; margin: .4rem 0 .15rem 1.45rem; }
+.book-page-header { margin-bottom: 1.5rem; }
+.book-page-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.tracks .book-page-links { margin-top: .65rem; }
+.book-page-links a, .book-contents a { text-decoration: underline; }
+
+.book-contents { margin-top: 1.5rem; list-style: none; }
+.book-contents li { border-bottom: 1px solid var(--border); scroll-margin-top: 1rem; }
+.book-contents a { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .5rem; padding: .65rem 0; }
+.book-page-number { font-variant-numeric: tabular-nums; }
+.book-contents li:target { outline: 1px solid var(--text); outline-offset: .25rem; }
 
 .back { display: inline-block; margin-bottom: 1.8rem; }
 .markdown { overflow-wrap: anywhere; }
@@ -130,15 +126,6 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
 .markdown table { display: block; overflow-x: auto; }
 .markdown th, .markdown td { border: 1px solid var(--border); padding: .35rem .65rem; }
 
-.lesson-navigation {
-  border-top: 1px solid var(--border);
-  margin-top: 2.5rem;
-  padding-top: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .75rem 2rem;
-}
-
 .reader h1 {
   font-family: Georgia, serif;
   font-weight: 500;
@@ -169,4 +156,94 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
     gap: 2rem;
   }
   .article-contents { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; }
+}
+
+/* Book pages fragment horizontally at the available screen height. */
+body:has(.book-reader) {
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+}
+body:has(.book-reader) .site-header { flex: none; }
+.book-reader {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding-block: clamp(.5rem, 2vh, 1.25rem);
+}
+.book-reader .book-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .8rem;
+  flex: none;
+  margin-bottom: .75rem;
+}
+.page-viewport {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  container-type: size;
+}
+.page-columns {
+  height: 100%;
+  columns: 2;
+  column-gap: 16px;
+  column-fill: auto;
+}
+.opening-blank { block-size: 1px; break-after: column; }
+.spread-end { display: block; block-size: 0; }
+.spread-spacer { position: absolute; inset: 0 auto auto 0; block-size: 1px; pointer-events: none; }
+.page-columns .markdown {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  font-size: clamp(.85rem, 2vw, 1rem);
+}
+.page-columns .markdown :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+  break-after: avoid-column;
+}
+.page-columns .markdown h1 { font-size: clamp(1.25rem, 4vw, 3.25rem); }
+.page-columns .markdown h2 { font-size: clamp(1.05rem, 2.5vw, 1.65rem); }
+.page-columns .markdown h3 { font-size: clamp(.95rem, 2vw, 1.25rem); }
+.page-columns .reading-body { display: block; }
+.page-columns .article-contents { display: none; }
+.page-columns .markdown img { max-height: 85cqh; object-fit: contain; }
+.page-columns .code-block pre { overflow: visible; padding: clamp(.4rem, 2vw, 1rem); }
+.page-columns .code-block pre code {
+  display: inline;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.page-columns .markdown table { display: table; width: 100%; table-layout: fixed; }
+.page-columns .markdown th,
+.page-columns .markdown td { overflow-wrap: anywhere; }
+.page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex: none;
+  padding-top: .6rem;
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.page-controls button {
+  min-height: 2.5rem;
+  padding-inline: .65rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  cursor: pointer;
+}
+.page-controls button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.page-controls button:disabled { visibility: hidden; }
+
+.book-folio { white-space: nowrap; font-size: clamp(.75rem, 2.5vw, 1rem); }
+
+@media (max-width: 30rem) {
+  .page-controls button span { display: none; }
 }

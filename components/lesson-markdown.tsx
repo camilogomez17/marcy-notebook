@@ -141,7 +141,7 @@ export default function LessonMarkdown({ lesson, markdown }: { lesson: Topic; ma
         img: ({ src, alt }) => (
           // GitBook images retain their published URLs and natural dimensions.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt={alt ?? ""} loading="lazy" referrerPolicy="no-referrer" />
+          <img src={src} alt={alt ?? ""} referrerPolicy="no-referrer" />
         ),
       }}
     >

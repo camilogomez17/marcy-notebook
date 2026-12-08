@@ -1,0 +1,168 @@
+"use client";
+
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+function spreadGeometry(pane: HTMLDivElement, columns: HTMLDivElement, end: HTMLSpanElement) {
+  const gap = parseFloat(getComputedStyle(columns).columnGap) || 0;
+  const stride = pane.clientWidth + gap;
+  const offset = end.getBoundingClientRect().left - columns.getBoundingClientRect().left;
+  const leaves = Math.max(1, 1 + Math.floor((offset + 1) / (stride / 2)));
+  return { stride, leaves, count: Math.ceil(leaves / 2), gap };
+}
+
+export default function PagedLesson({
+  book,
+  page,
+  previous,
+  next,
+  children,
+}: {
+  book: string;
+  page: number;
+  previous?: string;
+  next?: string;
+  children: ReactNode;
+}) {
+  const router = useRouter();
+  const viewport = useRef<HTMLDivElement>(null);
+  const columnsRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLSpanElement>(null);
+  const spacerRef = useRef<HTMLSpanElement>(null);
+  const blank = page === 1 ? 1 : 0;
+  const [position, setPosition] = useState({ index: 0, count: 1, leaves: 1 + blank });
+
+  const geometry = useCallback(() => {
+    const pane = viewport.current;
+    const columns = columnsRef.current;
+    const end = endRef.current;
+    if (!pane?.clientWidth || !columns || !end) return;
+    const result = spreadGeometry(pane, columns, end);
+    if (spacerRef.current) {
+      spacerRef.current.style.width = (result.count * result.stride - result.gap) + "px";
+    }
+    return result;
+  }, []);
+
+  const measure = useCallback(() => {
+    const pane = viewport.current;
+    const layout = geometry();
+    if (!pane || !layout) return;
+    const { count, leaves, stride } = layout;
+    const index = Math.min(count - 1, Math.round(pane.scrollLeft / stride));
+    setPosition((current) =>
+      current.index === index && current.count === count && current.leaves === leaves
+        ? current : { index, count, leaves },
+    );
+  }, [geometry]);
+
+  useEffect(() => {
+    const pane = viewport.current;
+    if (!pane) return;
+
+    function goToHash() {
+      const layout = geometry();
+      if (!pane || !layout) return;
+      const hash = window.location.hash.slice(1);
+      if (hash === "last-screen") {
+        pane.scrollLeft = (layout.count - 1) * layout.stride;
+      } else if (hash) {
+        let id = hash;
+        try {
+          id = decodeURIComponent(hash);
+        } catch {
+          // Keep the literal hash when it contains an invalid escape.
+        }
+        const target = document.getElementById(id);
+        if (target && pane.contains(target)) {
+          const offset = target.getBoundingClientRect().left - pane.getBoundingClientRect().left + pane.scrollLeft;
+          pane.scrollLeft = Math.floor((offset + 1) / layout.stride) * layout.stride;
+        }
+      }
+      measure();
+    }
+
+    let stride = geometry()?.stride;
+    const observer = new ResizeObserver(() => {
+      const nextStride = geometry()?.stride;
+      if (stride && nextStride && stride !== nextStride) {
+        pane.scrollLeft = Math.round(pane.scrollLeft / stride) * nextStride;
+      }
+      stride = nextStride;
+      goToHash();
+    });
+    observer.observe(pane);
+    const frame = requestAnimationFrame(goToHash);
+    pane.addEventListener("load", goToHash, true);
+    pane.addEventListener("scroll", measure);
+    window.addEventListener("hashchange", goToHash);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      pane.removeEventListener("load", goToHash, true);
+      pane.removeEventListener("scroll", measure);
+      window.removeEventListener("hashchange", goToHash);
+    };
+  }, [geometry, measure]);
+
+  const turn = useCallback((direction: -1 | 1) => {
+    const pane = viewport.current;
+    const layout = geometry();
+    if (!pane || !layout) return;
+    const { stride, count } = layout;
+    const index = Math.round(pane.scrollLeft / stride);
+    const target = index + direction;
+    if (target >= 0 && target < count) {
+      // Clear a lesson anchor once the reader chooses another screen.
+      if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      pane.scrollLeft = target * stride;
+      measure();
+      return;
+    }
+
+    const href = direction === -1 ? previous : next;
+    if (href) router.push(direction === -1 ? href + "#last-screen" : href);
+  }, [geometry, measure, next, previous, router]);
+
+  useEffect(() => {
+    function turnWithKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (window.getSelection()?.type === "Range") return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]")) return;
+      event.preventDefault();
+      turn(event.key === "ArrowLeft" ? -1 : 1);
+    }
+
+    window.addEventListener("keydown", turnWithKey);
+    return () => window.removeEventListener("keydown", turnWithKey);
+  }, [turn]);
+
+  const first = Math.max(0, position.index * 2 - blank);
+  const last = Math.max(first, Math.min(position.leaves - blank - 1, position.index * 2 + 1 - blank));
+  const label = (leaf: number) => leaf === 0 ? String(page) : page + "." + (leaf + 1);
+  const numbers = first === last ? label(first) : label(first) + "–" + label(last);
+
+  return (
+    <>
+      <div ref={viewport} className="page-viewport">
+        <div ref={columnsRef} className="page-columns">
+          {blank > 0 && <div className="opening-blank" aria-hidden="true" />}
+          {children}
+          <span ref={endRef} className="spread-end" aria-hidden="true" />
+        </div>
+        <span ref={spacerRef} className="spread-spacer" aria-hidden="true" />
+      </div>
+      <nav className="page-controls" aria-label="Page turns">
+        <button type="button" onClick={() => turn(-1)} aria-label="Previous page" aria-keyshortcuts="ArrowLeft" disabled={position.index === 0 && !previous}>
+          ← <span>Previous</span>
+        </button>
+        <span className="book-folio" role="status">{book} · {numbers}</span>
+        <button type="button" onClick={() => turn(1)} aria-label="Next page" aria-keyshortcuts="ArrowRight" disabled={position.index === position.count - 1 && !next}>
+          <span>Next</span> →
+        </button>
+      </nav>
+    </>
+  );
+}
