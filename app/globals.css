@@ -218,6 +218,10 @@ body:has(.book-reader) .site-header { flex: none; }
   column-fill: auto;
 }
 .opening-blank { block-size: 1px; break-after: column; }
+@container (max-width: 44rem) {
+  .page-columns { columns: 1; column-gap: 0; }
+  .opening-blank { display: none; }
+}
 .spread-end { display: block; block-size: 0; }
 .spread-spacer { position: absolute; inset: 0 auto auto 0; block-size: 1px; pointer-events: none; }
 .page-columns .markdown {

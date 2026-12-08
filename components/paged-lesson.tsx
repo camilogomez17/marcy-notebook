@@ -4,11 +4,13 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation";
 
 function spreadGeometry(pane: HTMLDivElement, columns: HTMLDivElement, end: HTMLSpanElement) {
-  const gap = parseFloat(getComputedStyle(columns).columnGap) || 0;
+  const style = getComputedStyle(columns);
+  const gap = parseFloat(style.columnGap) || 0;
+  const pagesPerTurn = Number(style.columnCount) || 1;
   const stride = pane.clientWidth + gap;
   const offset = end.getBoundingClientRect().left - columns.getBoundingClientRect().left;
-  const leaves = Math.max(1, 1 + Math.floor((offset + 1) / (stride / 2)));
-  return { stride, leaves, count: Math.ceil(leaves / 2), gap };
+  const leaves = Math.max(1, 1 + Math.floor((offset + 1) / (stride / pagesPerTurn)));
+  return { stride, leaves, count: Math.ceil(leaves / pagesPerTurn), gap, pagesPerTurn };
 }
 
 export default function PagedLesson({
@@ -30,7 +32,7 @@ export default function PagedLesson({
   const endRef = useRef<HTMLSpanElement>(null);
   const spacerRef = useRef<HTMLSpanElement>(null);
   const blank = page === undefined || page === 1 ? 1 : 0;
-  const [position, setPosition] = useState({ index: 0, count: 1, leaves: 1 + blank });
+  const [position, setPosition] = useState({ index: 0, count: 1, leaves: 1 + blank, pagesPerTurn: 2 });
 
   const geometry = useCallback(() => {
     const pane = viewport.current;
@@ -48,11 +50,11 @@ export default function PagedLesson({
     const pane = viewport.current;
     const layout = geometry();
     if (!pane || !layout) return;
-    const { count, leaves, stride } = layout;
+    const { count, leaves, stride, pagesPerTurn } = layout;
     const index = Math.min(count - 1, Math.round(pane.scrollLeft / stride));
     setPosition((current) =>
-      current.index === index && current.count === count && current.leaves === leaves
-        ? current : { index, count, leaves },
+      current.index === index && current.count === count && current.leaves === leaves && current.pagesPerTurn === pagesPerTurn
+        ? current : { index, count, leaves, pagesPerTurn },
     );
   }, [geometry]);
 
@@ -82,13 +84,14 @@ export default function PagedLesson({
       measure();
     }
 
-    let stride = geometry()?.stride;
+    let previousStride = geometry()?.stride;
     const observer = new ResizeObserver(() => {
-      const nextStride = geometry()?.stride;
-      if (stride && nextStride && stride !== nextStride) {
-        pane.scrollLeft = Math.round(pane.scrollLeft / stride) * nextStride;
+      const layout = geometry();
+      if (previousStride && layout && previousStride !== layout.stride) {
+        const index = Math.min(layout.count - 1, Math.round(pane.scrollLeft / previousStride));
+        pane.scrollLeft = index * layout.stride;
       }
-      stride = nextStride;
+      previousStride = layout?.stride;
       goToHash();
     });
     observer.observe(pane);
@@ -139,8 +142,10 @@ export default function PagedLesson({
     return () => window.removeEventListener("keydown", turnWithKey);
   }, [turn]);
 
-  const first = Math.max(0, position.index * 2 - blank);
-  const last = Math.max(first, Math.min(position.leaves - blank - 1, position.index * 2 + 1 - blank));
+  const visibleBlank = position.pagesPerTurn === 2 ? blank : 0;
+  const start = position.index * position.pagesPerTurn - visibleBlank;
+  const first = Math.max(0, start);
+  const last = Math.max(first, Math.min(position.leaves - visibleBlank - 1, start + position.pagesPerTurn - 1));
   const label = (leaf: number) => {
     if (page === undefined) return String(leaf + 1);
     return leaf === 0 ? String(page) : page + "." + (leaf + 1);
