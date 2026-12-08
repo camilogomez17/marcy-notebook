@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  color: #22242a;
+  background: #f9f8f5;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+a { color: #30584b; text-underline-offset: .2em; }
+a:hover { text-decoration: underline; }
+a:focus-visible, summary:focus-visible { outline: 2px solid #30584b; outline-offset: 4px; }
+
+.site-header {
+  border-bottom: 1px solid #dedfd7;
+  padding: 1rem max(1.25rem, calc((100% - 64rem) / 2));
+  font-weight: 650;
+}
+
+.catalog, .reader { margin: auto; padding: clamp(2rem, 6vw, 4rem) 1.25rem; }
+.catalog { max-width: 66.5rem; }
+.reader { max-width: 51rem; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -.035em; }
+.subtitle { margin-top: .75rem; color: #575c58; }
+
+.tracks {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.tracks section {
+  padding: 1.35rem;
+  border: 1px solid #dedfd7;
+  border-radius: .75rem;
+  background: #fff;
+}
+
+.tracks h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: .75rem; }
+.tracks li { padding: .3rem 0; }
+.tracks summary { cursor: pointer; font-weight: 600; }
+.tracks details > ul { margin-left: .55rem; padding-left: .9rem; border-left: 1px solid #dedfd7; }
+.module-introduction { display: inline-block; margin: .4rem 0 .15rem 1.45rem; }
+
+.back { display: inline-block; margin-bottom: 1.8rem; }
+.markdown { overflow-wrap: anywhere; }
+.markdown > * + * { margin-top: 1.15rem; }
+.markdown h2, .markdown h3, .markdown h4 { margin-top: 1.65em; font-weight: 700; line-height: 1.25; }
+.markdown h2 { font-size: 1.65rem; }
+.markdown h3 { font-size: 1.25rem; }
+.markdown a { text-decoration: underline; }
+.markdown ul, .markdown ol { padding-left: 1.65rem; }
+.markdown ul { list-style: disc; }
+.markdown ol { list-style: decimal; }
+.markdown li + li { margin-top: .3rem; }
+.markdown .contains-task-list { list-style: none; }
+.markdown code, .markdown pre { background: #efeee9; border-radius: .3rem; }
+.markdown :not(pre) > code { padding: .12em .3em; }
+.markdown pre { overflow: auto; padding: 1rem; }
+.markdown pre code { white-space: pre; overflow-wrap: normal; background: transparent; padding: 0; }
+.markdown img { display: block; max-width: 100%; height: auto; }
+.markdown blockquote { border-left: 3px solid #abb8ac; padding-left: 1rem; }
+.markdown table { display: block; overflow-x: auto; }
+.markdown th, .markdown td { border: 1px solid #dedfd7; padding: .35rem .65rem; }
+
+.lesson-navigation {
+  border-top: 1px solid #dedfd7;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
 }
