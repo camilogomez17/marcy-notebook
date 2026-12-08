@@ -1,0 +1,18 @@
+> For the complete documentation index, see [llms.txt](https://marcylabschool.gitbook.io/swe/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://marcylabschool.gitbook.io/swe/javascript/mod-4-interactive-data-driven-ui/overview.md). Agents can also search and read this documentation through its [MCP server](https://marcylabschool.gitbook.io/swe/~gitbook/mcp).
+
+# Overview
+
+Web applications can be incredibly powerful because of their connection to the internet. In this module, we'll learn how to utilize data and functionality from third-party web services called Application Programming Interfaces (or "APIs") to enhance our own applications. We'll also learn how to handle these "fetch requests" using asynchronous JavaScript.
+
+In this module, we'll learn about:
+
+* **The Document Object Model (DOM)** — A hierarchical JavaScript representation of a website's structure and content.
+* **The Document Object Model (DOM) API** — The set of objects and methods for manipulating the DOM.
+* **localStorage** — A cache provided by the browser for storing data locally on the user's computer.
+* **localStorage API** — The set of objects and methods for manipulating localStorage.
+* **Blocking/Synchronous Code** — also known as "synchronous code", blocking code must finish executing before the next line of code can run.
+* **Non-blocking/Asynchronous Code** — also known as "asynchronous code", non-blocking code can begin a process that may take time but does not require that process to complete before letting the next line of code to run.
+* **Promise** — an object that represents the eventual completion of an asynchronous action and contains methods for handling the completion of that action.
+* **`fetch()`** — a function that sends an HTTP request to an API to create, get (read), update, or delete data managed by that API.
+* **API (Application Programming Interface)** — a web service that manages a set (or sets) of data and provides access to that data through specific endpoints.
+* **Endpoint** — a URL address that a client can send HTTP requests to in order to interact with a portion of an API.
