@@ -19,7 +19,7 @@ export default function PagedLesson({
   children,
 }: {
   book: string;
-  page: number;
+  page?: number;
   previous?: string;
   next?: string;
   children: ReactNode;
@@ -29,7 +29,7 @@ export default function PagedLesson({
   const columnsRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLSpanElement>(null);
   const spacerRef = useRef<HTMLSpanElement>(null);
-  const blank = page === 1 ? 1 : 0;
+  const blank = page === undefined || page === 1 ? 1 : 0;
   const [position, setPosition] = useState({ index: 0, count: 1, leaves: 1 + blank });
 
   const geometry = useCallback(() => {
@@ -73,8 +73,8 @@ export default function PagedLesson({
         } catch {
           // Keep the literal hash when it contains an invalid escape.
         }
-        const target = document.getElementById(id);
-        if (target && pane.contains(target)) {
+        const target = pane.querySelector("#" + CSS.escape(id));
+        if (target) {
           const offset = target.getBoundingClientRect().left - pane.getBoundingClientRect().left + pane.scrollLeft;
           pane.scrollLeft = Math.floor((offset + 1) / layout.stride) * layout.stride;
         }
@@ -141,7 +141,10 @@ export default function PagedLesson({
 
   const first = Math.max(0, position.index * 2 - blank);
   const last = Math.max(first, Math.min(position.leaves - blank - 1, position.index * 2 + 1 - blank));
-  const label = (leaf: number) => leaf === 0 ? String(page) : page + "." + (leaf + 1);
+  const label = (leaf: number) => {
+    if (page === undefined) return String(leaf + 1);
+    return leaf === 0 ? String(page) : page + "." + (leaf + 1);
+  };
   const numbers = first === last ? label(first) : label(first) + "–" + label(last);
 
   return (
@@ -158,7 +161,7 @@ export default function PagedLesson({
         <button type="button" onClick={() => turn(-1)} aria-label="Previous page" aria-keyshortcuts="ArrowLeft" disabled={position.index === 0 && !previous}>
           ← <span>Previous</span>
         </button>
-        <span className="book-folio" role="status">{book} · {numbers}</span>
+        <span className="book-folio" role="status">{book} · {page === undefined ? "Contents " : ""}{numbers}</span>
         <button type="button" onClick={() => turn(1)} aria-label="Next page" aria-keyshortcuts="ArrowRight" disabled={position.index === position.count - 1 && !next}>
           <span>Next</span> →
         </button>

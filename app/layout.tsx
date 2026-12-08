@@ -15,6 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <header className="site-header">
           <Link href="/">Marcy Notebook</Link>
+          <span className="school-label">Marcy Lab School • Software Engineering</span>
         </header>
         {children}
       </body>
