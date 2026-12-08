@@ -15,8 +15,7 @@ body {
   line-height: 1.6;
 }
 
-a { color: var(--text); text-underline-offset: .2em; }
-a:hover { text-decoration: underline; }
+a { color: var(--text); text-decoration: none; }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 
 .site-header {
@@ -67,12 +66,9 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
   font: 500 clamp(1.05rem, 3.5vw, 2rem)/1.1 Georgia, serif;
   overflow-wrap: anywhere;
 }
-.book-cover:hover { text-decoration: none; }
-.book-cover:hover h2 { text-decoration: underline; }
 
 .book-page-header { margin-bottom: 1.5rem; }
 .book-page-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
-.book-page-links a, .book-contents a { text-decoration: underline; }
 
 .markdown .book-contents { margin-top: 1.5rem; padding-left: 0; list-style: none; }
 .book-contents li { border-bottom: 1px solid var(--border); break-inside: avoid; scroll-margin-top: 1rem; }
@@ -86,7 +82,6 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
 .markdown h2, .markdown h3, .markdown h4 { margin-top: 1.65em; font-weight: 700; line-height: 1.25; }
 .markdown h2 { font-size: 1.65rem; }
 .markdown h3 { font-size: 1.25rem; }
-.markdown a { text-decoration: underline; }
 .markdown ul, .markdown ol { padding-left: 1.65rem; }
 .markdown ul { list-style: disc; }
 .markdown ol { list-style: decimal; }
@@ -169,8 +164,6 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
 .article-contents p { font-weight: 700; padding-bottom: .35rem; }
 .article-contents ul { list-style: none; padding-left: 0; }
 .article-contents .contents-subheading { padding-left: .75rem; }
-.article-contents a { text-decoration: none; }
-.article-contents a:hover { text-decoration: underline; }
 
 @media (min-width: 56rem) {
   .reading-body:has(.article-contents) {
