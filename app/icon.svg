@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Marcy Notebook book stack</title>
+  <g stroke="#000000" stroke-width="4" stroke-linecap="round">
+    <rect x="5" y="40" width="54" height="17" rx="4" fill="#3776AB"/>
+    <path d="M17 45v7" stroke="#FFD343"/>
+
+    <rect x="10" y="23" width="46" height="17" rx="4" fill="#F7DF1E"/>
+    <path d="M44 28v7"/>
+
+    <rect x="6" y="6" width="43" height="17" rx="4" fill="#FFD343"/>
+    <path d="M17 11v7" stroke="#3776AB"/>
+  </g>
+</svg>
