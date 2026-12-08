@@ -152,6 +152,9 @@ export default function PagedLesson({
   };
   const numbers = first === last ? label(first) : label(first) + "–" + label(last);
 
+  const total = Math.max(1, position.leaves - visibleBlank);
+  const progress = Math.min(100, Math.round(((last + 1) / total) * 100));
+
   return (
     <>
       <div ref={viewport} className="page-viewport">
@@ -161,6 +164,12 @@ export default function PagedLesson({
           <span ref={endRef} className="spread-end" aria-hidden="true" />
         </div>
         <span ref={spacerRef} className="spread-spacer" aria-hidden="true" />
+      </div>
+      <div className="flex shrink-0 items-center gap-3 py-2 text-xs tabular-nums">
+        <div role="progressbar" aria-label="Current lesson reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-800">
+          <div className="h-full rounded-full bg-white transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+        </div>
+        <span aria-hidden="true" className="min-w-[4ch] text-right">{progress}%</span>
       </div>
       <nav className="page-controls" aria-label="Page turns">
         <button type="button" onClick={() => turn(-1)} aria-label="Previous page" aria-keyshortcuts="ArrowLeft" disabled={position.index === 0 && !previous}>
