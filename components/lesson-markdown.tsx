@@ -49,12 +49,10 @@ function headingText(node: Element["children"][number]): string {
 
 const headingPunctuation = new RegExp("[^\\p{L}\\p{N} _-]", "gu");
 
-function rehypeReadingSections() {
+function rehypeArticleContents() {
   return (tree: HtmlRoot) => {
-    const sections: Element[] = [];
     const contents: Element[] = [];
     const ids = new Set<string>();
-    let current = element("section", { className: ["reading-section"] }, []);
 
     for (const node of tree.children) {
       if (node.type === "element" && /^h[2-6]$/.test(node.tagName)) {
@@ -66,26 +64,22 @@ function rehypeReadingSections() {
         node.properties.id = id;
 
         if (node.tagName === "h2" || node.tagName === "h3") {
-          if (current.children.some((child) => child.type === "element")) sections.push(current);
-          current = element("section", { className: ["reading-section"], ariaLabelledBy: [id] }, []);
           contents.push(element("li", { className: [node.tagName === "h3" ? "contents-subheading" : "contents-heading"] }, [
             element("a", { href: "#" + id }, [{ type: "text", value: title }]),
           ]));
         }
       }
-
-      if (node.type === "element" || node.type === "text") current.children.push(node);
     }
 
-    if (current.children.length) sections.push(current);
-
-    const stream = element("div", { className: ["reading-sections"], tabIndex: 0, role: "region", ariaLabel: "Lesson text" }, sections);
+    const article = element("div", { className: ["article-text"] },
+      tree.children.filter((node) => node.type !== "doctype"),
+    );
     const sidebar = contents.length ? [element("nav", { className: ["article-contents"], ariaLabel: "On this page" }, [
       element("p", {}, [{ type: "text", value: "On this page" }]),
       element("ul", {}, contents),
     ])] : [];
 
-    tree.children = [element("div", { className: ["reading-body"] }, [...sidebar, stream])];
+    tree.children = [element("div", { className: ["reading-body"] }, [...sidebar, article])];
   };
 }
 
@@ -125,7 +119,7 @@ export default function LessonMarkdown({ lesson, markdown }: { lesson: Topic; ma
   return (
     <Markdown
       remarkPlugins={[remarkGfm, remarkLesson]}
-      rehypePlugins={[rehypeReadingSections, rehypeHighlight]}
+      rehypePlugins={[rehypeArticleContents, rehypeHighlight]}
       skipHtml
       urlTransform={(value) => {
         try {
