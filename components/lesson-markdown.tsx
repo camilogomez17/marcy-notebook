@@ -3,6 +3,7 @@ import type { Element, Root as HtmlRoot } from "hast";
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
+import CodeBlock from "@/components/code-block";
 import { lessonHref, lessons, source, type Topic } from "@/lib/curriculum";
 
 function remarkLesson() {
@@ -129,6 +130,14 @@ export default function LessonMarkdown({ lesson, markdown }: { lesson: Topic; ma
         }
       }}
       components={{
+        pre: ({ node, children }) => {
+          const code = node?.children.find((child) => child.type === "element" && child.tagName === "code");
+          const classes = code?.type === "element" ? code.properties.className : undefined;
+          const language = Array.isArray(classes)
+            ? classes.find((name): name is string => typeof name === "string" && name.startsWith("language-"))?.slice(9)
+            : undefined;
+          return <CodeBlock language={language || "Plain text"}>{children}</CodeBlock>;
+        },
         img: ({ src, alt }) => (
           // GitBook images retain their published URLs and natural dimensions.
           // eslint-disable-next-line @next/next/no-img-element
