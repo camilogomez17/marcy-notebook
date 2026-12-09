@@ -44,6 +44,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
         key={lesson.slug}
         book={book.title}
         page={index + 1}
+        totalPages={book.pages.length}
         previous={previous ? lessonHref(previous.slug) : `/books/${book.slug}`}
         next={next ? lessonHref(next.slug) : undefined}
       >
