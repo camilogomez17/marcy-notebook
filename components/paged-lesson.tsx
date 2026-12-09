@@ -125,7 +125,11 @@ export default function PagedLesson({
     }
 
     const href = direction === -1 ? previous : next;
-    if (href) router.push(direction === -1 ? href + "#last-screen" : href);
+    if (href) {
+      const target = direction === -1 ? href + "#last-screen" : href;
+      if (!navigator.onLine) window.location.assign(target);
+      else router.push(target);
+    }
   }, [geometry, measure, next, previous, router]);
 
   useEffect(() => {
