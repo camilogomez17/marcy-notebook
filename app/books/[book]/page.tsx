@@ -31,7 +31,7 @@ async function Contents({ params }: Pick<Props, "params">) {
           <Link href="/">← Bookshelf</Link>
         </div>
       </header>
-      <PagedLesson key={book.slug} book={book.title} next={lessonHref(first.slug)}>
+      <PagedLesson key={book.slug} book={book.title} totalPages={book.pages.length} next={lessonHref(first.slug)}>
         <article className="markdown">
           <h1>Table of Contents</h1>
           <ol className="book-contents" aria-label={`${book.title} pages`}>
