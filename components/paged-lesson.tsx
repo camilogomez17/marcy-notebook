@@ -16,12 +16,14 @@ function spreadGeometry(pane: HTMLDivElement, columns: HTMLDivElement, end: HTML
 export default function PagedLesson({
   book,
   page,
+  totalPages,
   previous,
   next,
   children,
 }: {
   book: string;
   page?: number;
+  totalPages: number;
   previous?: string;
   next?: string;
   children: ReactNode;
@@ -157,7 +159,8 @@ export default function PagedLesson({
   const numbers = first === last ? label(first) : label(first) + "–" + label(last);
 
   const total = Math.max(1, position.leaves - visibleBlank);
-  const progress = Math.min(100, Math.round(((last + 1) / total) * 100));
+  const fraction = page === undefined ? 0 : (page - 1 + (last + 1) / total) / Math.max(1, totalPages);
+  const progress = fraction >= 1 ? 100 : Math.max(0, Math.floor(fraction * 100));
 
   return (
     <>
@@ -170,7 +173,7 @@ export default function PagedLesson({
         <span ref={spacerRef} className="spread-spacer" aria-hidden="true" />
       </div>
       <div className="flex shrink-0 items-center gap-3 py-2 text-xs tabular-nums">
-        <div role="progressbar" aria-label="Current lesson reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-800">
+        <div role="progressbar" aria-label="Whole book reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-800">
           <div className="h-full rounded-full bg-white transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
         </div>
         <span aria-hidden="true" className="min-w-[4ch] text-right">{progress}%</span>
