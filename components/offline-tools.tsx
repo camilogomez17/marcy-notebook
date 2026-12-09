@@ -21,7 +21,20 @@ export default function OfflineTools({paths}:{paths:string[]}) {
  return ()=>{navigator.serviceWorker.removeEventListener("message",receive);document.removeEventListener("click",click,true);};
  },[]);
  useEffect(()=>{return ()=>{active.current=false;if("speechSynthesis" in window)window.speechSynthesis.cancel();};},[pathname]);
- async function download(){setBusy(true);setStatus("Preparing download…");try{if(!("serviceWorker" in navigator))throw Error();const reg=await navigator.serviceWorker.ready;reg.active?.postMessage({type:"DOWNLOAD",paths});}catch{setBusy(false);setStatus("Offline download unavailable");}}
+ async function download(){
+ setBusy(true);setStatus("Preparing download…");
+ try {
+ if (!window.isSecureContext) throw new Error("Open the HTTPS version of the notebook.");
+ if (!("serviceWorker" in navigator)) throw new Error("Open the notebook directly in Safari or Chrome, not an embedded browser.");
+ if (!navigator.onLine) throw new Error("Connect to the internet for the initial download.");
+ await navigator.serviceWorker.register("/sw.js");
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error("Offline setup timed out. Reload and retry.")),15000))]);
+ if(!reg.active)throw new Error("Offline worker not active. Reload and retry.");
+ reg.active.postMessage({type:"DOWNLOAD",paths});
+ } catch(error) {
+ setBusy(false);setStatus(error instanceof Error ? error.message : "Offline download unavailable");
+ }
+ }
  function speak(i:number){if(!active.current)return;const synth=window.speechSynthesis;if(i<0)i=0;if(i>=chunks.current.length){active.current=false;setPlaying(false);return;}index.current=i;const u=new SpeechSynthesisUtterance(chunks.current[i]);u.rate=rate;u.lang="en-US";const voice=synth.getVoices().find(v=>v.localService&&v.lang.startsWith("en"));if(voice)u.voice=voice;else if(!navigator.onLine){active.current=false;setPlaying(false);setStatus("Install an offline English system voice.");return;}u.onend=()=>{if(active.current)speak(i+1);};u.onerror=()=>{if(active.current){active.current=false;setPlaying(false);setStatus("Narration unavailable on this device.");}};synth.speak(u);}
  function stop(){active.current=false;window.speechSynthesis.cancel();setPlaying(false);setPaused(false);}
  function start(){if(!("speechSynthesis" in window)){setStatus("Speech not supported");return;}stop();const article=document.querySelector("article.markdown");if(!article)return;chunks.current=(article.textContent||"").match(/[^.!?\n]{1,220}[.!?]?/g)||[];active.current=true;setPlaying(true);speak(0);}
