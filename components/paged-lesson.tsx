@@ -158,9 +158,53 @@ export default function PagedLesson({
   };
   const numbers = first === last ? label(first) : label(first) + "–" + label(last);
 
-  const total = Math.max(1, position.leaves - visibleBlank);
-  const fraction = page === undefined ? 0 : (page - 1 + (last + 1) / total) / Math.max(1, totalPages);
-  const progress = fraction >= 1 ? 100 : Math.max(0, Math.floor(fraction * 100));
+  // Store normalized reading intervals per lesson so revisiting or resizing
+  // does not count the same material twice.
+  type Coverage = Record<string, [number, number][]>;
+  const storageKey = "marcy-reading-coverage-v1:" + book;
+  const [coverage, setCoverage] = useState<Coverage>({});
+  const [loadedKey, setLoadedKey] = useState("");
+  useEffect(() => {
+    try { setCoverage(JSON.parse(localStorage.getItem(storageKey) || "{}")); }
+    catch { setCoverage({}); }
+    setLoadedKey(storageKey);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (page === undefined || loadedKey !== storageKey) return;
+    const timer = window.setTimeout(() => {
+      const pane = viewport.current;
+      const layout = geometry();
+      if (!pane || !layout || document.visibilityState !== "visible") return;
+      const opening = layout.pagesPerTurn === 2 ? blank : 0;
+      const total = Math.max(1, layout.leaves - opening);
+      const start = Math.round(pane.scrollLeft / layout.stride) * layout.pagesPerTurn - opening;
+      const a = Math.max(0, start) / total;
+      const b = Math.min(total, start + layout.pagesPerTurn) / total;
+      if (b <= a) return;
+      setCoverage(current => {
+        let latest = current;
+        try { latest = JSON.parse(localStorage.getItem(storageKey) || JSON.stringify(current)); } catch {}
+        const intervals: [number, number][] = [...(latest[String(page)] || []), [a, b]];
+        intervals.sort((x, y) => x[0] - y[0]);
+        const merged: [number, number][] = [];
+        for (const interval of intervals) {
+          const tail = merged.at(-1);
+          if (tail && interval[0] <= tail[1] + 1e-9) tail[1] = Math.max(tail[1], interval[1]);
+          else merged.push([...interval]);
+        }
+        const updated = { ...latest, [String(page)]: merged };
+        try { localStorage.setItem(storageKey, JSON.stringify(updated)); } catch {}
+        return updated;
+      });
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [page, loadedKey, storageKey, position, geometry, blank]);
+
+  const read = Object.entries(coverage).reduce((sum, [key, intervals]) =>
+    Number(key) >= 1 && Number(key) <= totalPages
+      ? sum + intervals.reduce((n, [a, b]) => n + b - a, 0) : sum, 0);
+  const progress = Math.min(100, Math.floor((read / Math.max(1, totalPages)) * 100 + 1e-8));
 
   return (
     <>
@@ -173,7 +217,7 @@ export default function PagedLesson({
         <span ref={spacerRef} className="spread-spacer" aria-hidden="true" />
       </div>
       <div className="flex shrink-0 items-center gap-3 py-2 text-xs tabular-nums">
-        <div role="progressbar" aria-label="Whole book reading progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-800">
+        <div role="progressbar" aria-label={book + " cumulative reading progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-800">
           <div className="h-full rounded-full bg-white transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
         </div>
         <span aria-hidden="true" className="min-w-[4ch] text-right">{progress}%</span>
