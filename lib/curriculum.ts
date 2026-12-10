@@ -7,7 +7,7 @@ const contentDirectory = path.join(process.cwd(), "content");
 export type Topic = {
   title: string;
   slug: string;
-  sourceUrl: string;
+  sourceUrl?: string;
 };
 
 const index = readFileSync(path.join(contentDirectory, "index.txt"), "utf8");
@@ -24,11 +24,13 @@ for (const line of index.split("\n")) {
 
   const entry = line.match(/^\s*- \[(.+)\]\((\S+)\)\s*$/);
   const track = books.at(-1);
-  if (!entry || !track || !entry[2].startsWith(source)) continue;
+  if (!entry || !track) continue;
 
-  const [, title, sourceUrl] = entry;
-  if (!sourceUrl.endsWith(".md")) continue;
-  const slug = sourceUrl.slice(source.length, -3);
+  const [, title, link] = entry;
+  if (!link.endsWith(".md")) continue;
+  const sourceUrl = link.startsWith(source) ? link : undefined;
+  const slug = link.slice(sourceUrl ? source.length : 0, -3);
+  if (!sourceUrl && !slug.startsWith(track.slug + "/")) continue;
   if (!/^[\w-]+(?:\/[\w-]+)*$/.test(slug)) continue;
 
   const topic: Topic = { title, slug, sourceUrl };

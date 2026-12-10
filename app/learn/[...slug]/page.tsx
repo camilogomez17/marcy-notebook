@@ -51,7 +51,10 @@ async function Lesson({ params }: Pick<Props, "params">) {
         <article className="markdown">
           <h1>{lesson.title}</h1>
           {markdown === null ? (
-            <p>This lesson is missing from the local download. <a href={lesson.sourceUrl}>Open the source Markdown</a>.</p>
+            <p>
+              This lesson is unavailable.
+              {lesson.sourceUrl && <> <a href={lesson.sourceUrl}>Open the source Markdown</a>.</>}
+            </p>
           ) : <LessonMarkdown lesson={lesson} markdown={markdown} />}
         </article>
       </PagedLesson>

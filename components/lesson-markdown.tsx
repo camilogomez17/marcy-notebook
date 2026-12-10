@@ -85,7 +85,7 @@ function rehypeArticleContents() {
 }
 
 function resolveUrl(value: string, lesson: Topic) {
-  if (!value || value.startsWith("#") || !defaultUrlTransform(value)) {
+  if (!lesson.sourceUrl || !value || value.startsWith("#") || !defaultUrlTransform(value)) {
     return defaultUrlTransform(value);
   }
 

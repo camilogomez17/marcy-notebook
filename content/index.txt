@@ -200,3 +200,18 @@
   - [4. Trees & Breadth-First Search](https://marcylabschool.gitbook.io/swe/javascript/mod-x-ds-a/4-trees-bfs.md)
   - [5. Trees & Depth-First Search](https://marcylabschool.gitbook.io/swe/javascript/mod-x-ds-a/5-trees-dfs.md)
   - [6. Recursion](https://marcylabschool.gitbook.io/swe/javascript/mod-x-ds-a/6-recursion.md)
+
+## Mod 2 Assessment
+
+- [Start here](mod-2-assessment/start-here.md)
+- [Trace the existing code](mod-2-assessment/trace-the-code.md)
+- [Subclass, reuse, and override](mod-2-assessment/inheritance.md)
+- [Validate with properties](mod-2-assessment/properties.md)
+- [Use one loop for many types](mod-2-assessment/polymorphism.md)
+- [Guard reservation actions](mod-2-assessment/decorators.md)
+- [Coordinate bookings and refunds](mod-2-assessment/booking-and-refunds.md)
+- [Write tests that prove behavior](mod-2-assessment/testing.md)
+- [Explain and critique the design](mod-2-assessment/design.md)
+- [Community equipment desk](mod-2-assessment/practice-assessment.md)
+- [Check your reasoning](mod-2-assessment/answer-key.md)
+- [Work one ticket at a time](mod-2-assessment/assessment-day.md)
