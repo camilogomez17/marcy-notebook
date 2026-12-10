@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "highlight.js/styles/github-dark.css";
 import "./globals.css";
-import OfflineTools from "@/components/offline-tools";
-import {books, lessons, lessonHref} from "@/lib/curriculum";
 
 export const metadata: Metadata = {
   title: { default: "Marcy Notebook", template: "%s | Marcy Notebook" },
@@ -20,7 +18,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/">Marcy Notebook</Link>
           <span className="school-label">Marcy Lab School • Software Engineering</span>
         </header>
-        <OfflineTools paths={["/", ...books.filter(b=>b.pages.length).map(b=>`/books/${b.slug}`), ...Array.from(lessons.keys(), lessonHref)]} />
         {children}
       </body>
     </html>
