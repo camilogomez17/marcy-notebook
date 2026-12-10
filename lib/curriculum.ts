@@ -11,19 +11,26 @@ export type Topic = {
 };
 
 const index = readFileSync(path.join(contentDirectory, "index.txt"), "utf8");
-export const books: { title: string; slug: string; pages: Topic[] }[] = [];
+type ContentsSection = { title: string; start: number };
+export const books: { title: string; slug: string; pages: Topic[]; sections: ContentsSection[] }[] = [];
 export const lessons = new Map<string, Topic>();
 
 for (const line of index.split("\n")) {
   const heading = line.match(/^## (.+)$/);
   if (heading) {
     const title = heading[1].trim();
-    books.push({ title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), pages: [] });
+    books.push({ title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), pages: [], sections: [] });
+    continue;
+  }
+
+  const track = books.at(-1);
+  const section = line.match(/^### (.+)$/);
+  if (section && track) {
+    track.sections.push({ title: section[1].trim(), start: track.pages.length });
     continue;
   }
 
   const entry = line.match(/^\s*- \[(.+)\]\((\S+)\)\s*$/);
-  const track = books.at(-1);
   if (!entry || !track) continue;
 
   const [, title, link] = entry;

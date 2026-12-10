@@ -203,14 +203,19 @@
 
 ## Mod 2 Assessment
 
-- [Part I · Classes and methods](mod-2-assessment/inheritance.md)
-- [Part I · Refusals and preserved state](mod-2-assessment/properties.md)
-- [Part I · Working in existing code](mod-2-assessment/working-in-existing-code.md)
-- [Part I · Decorators and shared guards](mod-2-assessment/decorators.md)
-- [Part I · Testing behavior](mod-2-assessment/testing.md)
-- [Part I · Design documentation](mod-2-assessment/design.md)
-- [Part I · Clear names and working commits](mod-2-assessment/craft.md)
-- [Part II · Orient yourself and trace a feature](mod-2-assessment/trace-the-code.md)
-- [Part II · Predict, run, and explain](mod-2-assessment/investigate-behavior.md)
-- [Part II · Locate the rule and make a small change](mod-2-assessment/booking-and-refunds.md)
-- [Part II · Verify, document, and hand off](mod-2-assessment/assessment-day.md)
+### Part I: Assessed skills
+
+- [Classes and methods](mod-2-assessment/inheritance.md)
+- [Refusals and preserved state](mod-2-assessment/properties.md)
+- [Working in existing code](mod-2-assessment/working-in-existing-code.md)
+- [Decorators and shared guards](mod-2-assessment/decorators.md)
+- [Testing behavior](mod-2-assessment/testing.md)
+- [Design documentation](mod-2-assessment/design.md)
+- [Clear names and working commits](mod-2-assessment/craft.md)
+
+### Part II: Working in an unfamiliar repository
+
+- [Orient yourself and trace a feature](mod-2-assessment/trace-the-code.md)
+- [Predict, run, and explain](mod-2-assessment/investigate-behavior.md)
+- [Locate the rule and make a small change](mod-2-assessment/booking-and-refunds.md)
+- [Verify, document, and hand off](mod-2-assessment/assessment-day.md)
