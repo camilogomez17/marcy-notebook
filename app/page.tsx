@@ -13,7 +13,7 @@ export default function Home() {
       <h1>Marcy Labs Books</h1>
       <nav className="book-row" aria-label="Curriculum books">
         {books.filter((book) => book.pages.length > 0).map((book) => {
-          const setup = book.slug.match(/^environment set up \((python|javascript)\)$/);
+          const setup = book.slug.match(/^environment-set-up-(python|javascript)$/);
           const logo = logos[setup?.[1] ?? book.slug];
           return (
             <Link className={`book-cover${setup ? " setup-cover" : ""}`} key={book.slug} href={`/books/${book.slug}`} aria-label={book.title}>

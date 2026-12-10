@@ -18,7 +18,7 @@ for (const line of index.split("\n")) {
   const heading = line.match(/^## (.+)$/);
   if (heading) {
     const title = heading[1].trim();
-    books.push({ title, slug: title.toLowerCase(), pages: [] });
+    books.push({ title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), pages: [] });
     continue;
   }
 
