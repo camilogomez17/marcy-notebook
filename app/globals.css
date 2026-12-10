@@ -318,7 +318,7 @@ body:has(.book-reader) .site-header { flex: none; }
 .contents-tree summary, .contents-tree a { break-inside: avoid-column; padding-block: .3rem; }
 .contents-tree summary { break-after: avoid-column; }
 
-/* Center the bookshelf in the space below the header on initial load and reload. */
+/* Keep the bookshelf top-aligned below the header. */
 body:has(> .bookshelf) {
   min-height: 100vh;
   min-height: 100dvh;
@@ -332,7 +332,7 @@ body > .bookshelf {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   margin: 0 auto;
   padding-block: clamp(1.25rem, 4vh, 3rem);
 }
