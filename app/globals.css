@@ -294,3 +294,13 @@ body:has(.book-reader) .site-header { flex: none; }
   text-align: center;
   font-size: clamp(.85rem, 2.8vw, 1.6rem);
 }
+
+.contents-navigation { margin-top: 1.5rem; }
+.contents-tree { list-style: none; padding: 0; margin: 0; }
+.contents-tree .contents-tree { margin-left: .65rem; padding-left: .85rem; border-left: 1px solid var(--border); }
+.contents-tree li { min-width: 0; overflow-wrap: anywhere; }
+.contents-tree summary, .contents-tree a { padding: .55rem .4rem; cursor: pointer; }
+.contents-tree summary { font-weight: 600; }
+.contents-tree a { display: block; }
+.contents-tree a:hover, .contents-tree summary:hover { background: #171717; }
+.contents-tree .section-intro { margin-left: 1rem; font-size: .85rem; }
