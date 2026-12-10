@@ -2,7 +2,7 @@
 
 > Agents can also search and read this documentation through its [MCP server](https://marcylabschool.gitbook.io/swe/~gitbook/mcp).
 
-## Python
+## Environment Set Up (Python)
 
 - [Welcome](https://marcylabschool.gitbook.io/swe/readme.md)
 - [Guidelines and Policies](https://marcylabschool.gitbook.io/swe/guidelines-and-policies.md)
@@ -27,6 +27,8 @@
     - [0.3 Git Pulling & Merging](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-0-command-line-interfaces-git-and-github/3-git-pulling-merging.md)
     - [0.4 Git Branching & PRs](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-0-command-line-interfaces-git-and-github/4-git-branching.md)
     - [Cheat Sheet](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-0-command-line-interfaces-git-and-github/cheatsheet.md)
+
+## Python
   - [1. Python Fundamentals](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-1-python-fundamentals.md)
     - [Overview](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-1-python-fundamentals/overview.md)
     - [1.1 Intro to Programming](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-1-python-fundamentals/1-intro-to-programming.md)
@@ -57,7 +59,7 @@
     - [2.8 System Design and UML Diagrams](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-2-oop-python/8-system-design-uml.md)
     - [2.9 System Design Strategies](https://marcylabschool.gitbook.io/swe/computational-thinking-and-responsible-use-of-ai/mod-2-oop-python/9-system-design-strategies.md)
 
-## JavaScript
+## Environment Set Up (JavaScript)
 
 - [Welcome](https://marcylabschool.gitbook.io/swe/javascript/readme.md)
 - [Environment Setup](https://marcylabschool.gitbook.io/swe/javascript/environment-setup.md)
@@ -86,6 +88,8 @@
   - [3. Git Pulling & Merging](https://marcylabschool.gitbook.io/swe/javascript/mod-0-command-line-interfaces-git-and-github/3-git-pulling-merging.md)
   - [4. Git Branching & PRs](https://marcylabschool.gitbook.io/swe/javascript/mod-0-command-line-interfaces-git-and-github/4-git-branching.md)
   - [Cheat Sheet](https://marcylabschool.gitbook.io/swe/javascript/mod-0-command-line-interfaces-git-and-github/cheatsheet.md)
+
+## JavaScript
 - [Mod 1 - JavaScript Fundamentals](https://marcylabschool.gitbook.io/swe/javascript/mod-1-javascript-fundamentals.md)
   - [Overview](https://marcylabschool.gitbook.io/swe/javascript/mod-1-javascript-fundamentals/overview.md)
   - [1. Intro to Programming](https://marcylabschool.gitbook.io/swe/javascript/mod-1-javascript-fundamentals/0-intro-to-programming.md)
