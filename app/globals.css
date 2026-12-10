@@ -317,3 +317,25 @@ body:has(.book-reader) .site-header { flex: none; }
 .contents-tree li, .contents-tree details { break-inside: auto; }
 .contents-tree summary, .contents-tree a { break-inside: avoid-column; padding-block: .3rem; }
 .contents-tree summary { break-after: avoid-column; }
+
+/* Center the bookshelf in the space below the header on initial load and reload. */
+body:has(> .bookshelf) {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(> .bookshelf) > .site-header {
+  flex: none;
+}
+body > .bookshelf {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 auto;
+  padding-block: clamp(1.25rem, 4vh, 3rem);
+}
+body > .bookshelf > .book-row {
+  width: 100%;
+}
