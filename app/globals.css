@@ -22,13 +22,52 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.25rem;
   font-weight: 650;
 }
 
-.school-label { font-size: .85rem; font-weight: 400; text-align: end; }
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem clamp(.75rem, 3vw, 1.75rem);
+  font-size: .875rem;
+  font-weight: 500;
+}
+.section-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+.section-menu { width: 100%; }
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.75rem, 2vw, 1.25rem);
+  margin-top: clamp(1.25rem, 4vw, 2.5rem);
+}
+.section-card {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: space-between;
+  gap: .75rem;
+  min-height: 8rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: #141414;
+}
+.section-card:hover { background: #202020; border-color: #aaa; }
+.section-card-title { font-size: clamp(1.2rem, 3vw, 1.75rem); font-weight: 650; }
+.section-card-arrow { align-self: center; }
+.section-card-description { grid-column: 1 / -1; }
+.section-card-description, .section-empty { color: #bbb; }
+.section-empty { margin-top: 1rem; }
+
+@media (max-width: 36rem) {
+  .section-grid { grid-template-columns: 1fr; }
+  .site-header { gap: .5rem 1rem; }
+}
 
 .catalog, .reader { margin: auto; padding: clamp(2rem, 6vw, 4rem) 1.25rem; }
 .catalog { max-width: 66.5rem; }

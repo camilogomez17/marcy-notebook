@@ -36,7 +36,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
     <main className="reader book-reader">
       <header className="book-page-header">
         <div className="book-page-links">
-          <Link href="/">← Bookshelf</Link>
+          <Link href="/bookshelf">← Bookshelf</Link>
           <Link href={`/books/${book.slug}#page-${index + 1}`}>Contents</Link>
         </div>
       </header>

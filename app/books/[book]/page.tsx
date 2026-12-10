@@ -60,7 +60,7 @@ async function Contents({ params }: Pick<Props, "params">) {
   return (
     <main className="reader book-reader">
       <header className="book-page-header">
-        <Link href="/">← Bookshelf</Link>
+        <Link href="/bookshelf">← Bookshelf</Link>
       </header>
       <PagedLesson key={book.slug} book={book.title} totalPages={book.pages.length} next={lessonHref(book.pages[0].slug)}>
         {book.sections.length ? (
