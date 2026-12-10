@@ -1,19 +1,11 @@
-Validate before mutating state, especially when several objects are involved.
+## Find the owner of the decision
 
-## Trace Venue.book()
+Identify the object that already owns the data or performs the operation. Distinguish a local rule about an object's state from a coordinator rule that needs other objects or context. Follow the call path that runs both. Mark every write and check that any rule capable of refusing the operation runs before mutation.
 
-Read src/venue.py. Mark every line that reads or checks a rule, creates a reservation, or updates venue data. On a sold-out example, stop at the line that raises and list everything that should still equal its pre-call value.
+**Riverside field exercise.** Compare the refund timing check in the venue with the reservation's status guard. Explain what calling the reservation directly from the menu would skip. In booking, mark where eligibility checks finish and where changes to venue data begin.
 
-Find test_booking_a_sold_out_event_is_refused_and_changes_nothing. Identify its exception assertion and its post-refusal assertion. For mutable lists, capture a snapshot such as list(reservations) before the action. A second reference to the same list will reflect later mutations.
+## Add the feature through the existing entry point
 
-## Split refund rules by ownership
+Find a nearby feature, match its interface conventions, and reuse the existing helpers. Start with the smallest change that meets the acceptance criteria. Write down what should happen on the normal route, at a boundary, and on refusal before editing.
 
-Venue.refund(reservation, today) checks timing eligibility and delegates the state transition to Reservation.refund(). Reservation guards its own status. From the menu, call the coordinator so both guards run. Explain which rule is skipped by calling the reservation directly and locate DESIGN.md section 6's reasoning.
-
-## Test a before-and-after scenario
-
-Arrange a paid reservation outside the permitted refund window. Record its status and any venue-level data affected by a refund. Attempt the refund through Venue, expect ValueError, and compare the saved state. Then use a fresh reservation and an eligible date to exercise the allowed route.
-
-## Debugging question
-
-Suppose book() creates or appends a reservation, then discovers that the event is sold out. What data can be left behind? Which checks can be performed before the first mutation?
+**Riverside field exercise.** Plan a sold-out menu option by locating the event search and seats-left helpers and checking how the menu handles dispatch and exit. For the workshop fee investigation, follow the existing property pattern and keep the focused validation fix until you have tested it.

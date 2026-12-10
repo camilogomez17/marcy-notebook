@@ -1,27 +1,11 @@
-Turn each rubric row into something you can show in code, tests, or DESIGN.md.
+## Prove the change works through the entry point
 
-## Walkthrough
+Run focused tests on the rule you changed, then run the full suite and exercise the actual workflow. Read fixtures to learn how each test's objects are constructed and which state is fresh. Pair each meaningful refusal with a check of the state it must preserve.
 
-1. Read the ticket and rubric. Underline required methods, return values, refusals, messages, and deliverables. Check README.md, DESIGN.md, and the starter suite.
-2. Find the existing entry point and trace it into the owning class. Write an allowed example, a boundary example, and a refused example before you implement.
-3. Make a focused change using the existing patterns. Run a targeted test, then exercise the path from the menu when the ticket changes the user flow.
-4. Check refused inputs and actions for both ValueError and preserved state. Run the full suite and update the diagram, supported rules, and design critique.
-5. Review git status, git diff, and git diff --cached. Stage the needed source, tests, and documentation. Commit working code and verify the committed files.
+**Riverside field exercise.** Find tests that already use `pytest.raises` and identify which also prove the prior data survives. After writing tests for the workshop fee, temporarily isolate or remove only your validation fix and confirm the new tests detect the missing behavior. Reapply the fix and rerun the tests.
 
-## Rubric checklist
+## Update the design and review the commit
 
-Classes and methods | Subclass, reuse parent logic, override the variation, instantiate the right subtype, expose a property, dispatch polymorphically, and return results.
+Update diagrams and documentation from the implementation. Record who owns each rule and what success and refusal do. Check lines in the design against the actual code, including whether a value is copied at creation or read live and whether collections have one owner or several.
 
-Refusals | Guard bad values and actions at the right boundary. Validate initial values, explain the error, and prove no state changed.
-
-Existing code | Reuse helpers and follow current patterns. Verify old behavior with the existing tests.
-
-Decorators | Write one shared guard, apply it wherever required, and remove duplicate checks.
-
-Testing | Test your own rules and refusals. Check preservation and name tests for the behavior they prove.
-
-Design | Update the UML, describe ownership and actions, document allowed and refused behavior, and critique one weakness with a concrete improvement.
-
-Craft | Use clear names and messages. Commit all required files so the branch can be run from a fresh checkout.
-
-Sources: assessmentGuide.txt, investigations 1-8. Mod 2 Project_Assessment Skills Assessed.pdf, pages 1-5. Exact starter behavior can be confirmed in the repository alongside the walkthrough.
+Review the staged diff against the ticket and rubric. A complete handoff should let another person set up the repo, run the tests, follow the changed entry point, and understand why the design enforces the requested rules.

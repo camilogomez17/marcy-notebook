@@ -1,27 +1,13 @@
-Inherit shared behavior and override the behavior that varies.
+## What to know
 
-## Read src/events.py
+A subclass inherits attributes and methods from a parent class. Use the parent initializer for shared fields and give the subclass only the fields and behavior specific to it. An override supplies the subclass's version of an inherited method. When an override adds to the parent's behavior, call the parent method through `super()` so changes to the shared calculation carry forward.
 
-Start with Event. On paper, make three columns for Concert, Workshop, and Screening. For each method a subclass instance can call, write the class that provides it. Include inherited properties and the constructor.
+Create an instance using the concrete subclass and the arguments its constructor requires. When several objects support the same method, call that method on each object in one loop and let Python select its implementation. This is polymorphism. Return the calculated result so a test can assert it and the menu can decide how to display it.
 
-```python
-class EveningClass(Event):
-    def __init__(self, name, capacity, base_price, supply_fee):
-        super().__init__(name, capacity, base_price)
-        self.supply_fee = supply_fee
+A property presents a normal attribute interface while a getter and, where appropriate, a setter control access to a non-public backing field. The setter checks incoming values before storing them.
 
-    def ticket_price(self):
-        return super().ticket_price() + self.supply_fee
-```
+## Check yourself
 
-This example assumes Event takes these three arguments. In the starter code, read the actual signature before instantiating a subclass. super().__init__() initializes shared fields. super().ticket_price() lets any future change to the parent calculation flow into the surcharge formula.
+Trace the constructor and one overridden method for two subclasses. For each call, explain where Python finds the implementation, what comes from the parent, and what the caller receives. Explain how a property setter differs from direct assignment to the backing field.
 
-## Predict, run, explain
-
-1. Replace the super().__init__(...) call in Concert with pass. Predict the first missing attribute, run pytest, and read the traceback from the exception upward to the first relevant source line. Restore the temporary edit.
-2. Temporarily remove Screening.can_refund(). Which class now supplies the method? Predict the behavior and which tests detect the change. Run pytest and restore.
-3. Compare Concert's parent-method call with direct arithmetic on base_price. Imagine the parent later rounds or discounts the base price. Identify which implementations would need edits.
-
-## Check your understanding
-
-Why can Screening inherit ticket_price() while Workshop overrides it? When constructing each event, which arguments are shared and which belong only to one subtype? Write one example call using the exact starter signature.
+**Review** · Lessons 2.1, 2.3, 2.4, 2.5, and 1.3.

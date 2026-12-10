@@ -1,26 +1,11 @@
-Make DESIGN.md match the code that actually runs.
+## What to know
 
-## Update the class diagram
+Update the class diagram to match the implementation. Show the relevant classes, attributes, methods, and relationships. For each class, describe what data it owns and which actions it performs. Document allowed and refused actions and identify the class that enforces each rule. For stateful objects, a transition table makes it easy to check each action from each possible starting state.
 
-For each affected class, list stored data and public actions. Draw inheritance from each event subtype to Event. In UML the hollow triangle points toward the parent. Draw associations for references or collections verified in code, and add multiplicities only when you can justify them.
+A design critique states a specific weakness, a scenario where it would cause a problem, and a change that addresses it. For instance, two stored copies of the same information can drift when an update reaches only one copy. Verify that the duplication exists before proposing a single owner.
 
-```text
-Event <|-- Concert
-Event <|-- Workshop
-Event <|-- Screening
-Venue --> Reservation
-```
+## Check yourself
 
-This excerpt shows inheritance and one coordinator association. Complete it from the actual code and update any methods or properties you add.
+Pick one changed behavior. Can a teammate use the diagram and rules to find its owner, predict when it is refused, and see what the caller gets when it succeeds?
 
-## Explain ownership and behavior
-
-For each strategy in DESIGN.md section 5, write its name, the class using it, and a specific code line. Document allowed actions and refusals with their governing class. Include the reservation status rules and the separate refund-window check.
-
-Find the test that demonstrates why Reservation stores the purchase-time price. If the reservation re-read the event price every time, later price changes could change what attendees see for earlier bookings.
-
-Trace how the app retrieves Maya's reservations. Point to the source collection and the filtering logic. Explain what would need synchronization if the attendee also stored a list.
-
-## Write a design critique
-
-Name a concrete weakness, show a scenario where it matters, and propose a change. Read section 7 first so your critique adds a distinct observation. Example to evaluate if applicable: a public mutable reservations list could let callers bypass booking guards. Expose a read-only view if that would close a real gap in your copy.
+**Review** · Lessons 2.8 and 2.9.

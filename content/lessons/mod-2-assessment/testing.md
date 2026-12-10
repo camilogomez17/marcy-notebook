@@ -1,31 +1,11 @@
-Give the exception and the preserved state their own assertions.
+## What to know
 
-## Read the suite
+Use `pytest.raises` to prove the expected call raises the expected exception. Put the action under test inside the exception check. Capture the old state before the call and make an explicit assertion after it. For a mutable collection, record a snapshot of the values the operation could change. A second reference to the same collection can change along with the original.
 
-Search tests/ for pytest.raises. For each hit, mark whether it also checks state after refusal. Run pytest -k refund after predicting which tests are selected. The -k expression matches pytest item keywords, including names, so use the run to get the exact count.
+Write tests for behavior you added and include an allowed route as well as meaningful refusals. Give each test a name that states the promise it checks, such as whether a failed update preserves the previous value.
 
-Open tests/conftest.py and follow the jazz fixture into any helpers it calls. A default function-scoped fixture is created for each test that requests it. Check its scope and how it constructs the object.
+## Check yourself
 
-## Test your Workshop fix
+Imagine a setter that stores an invalid value and then raises. Explain why the exception assertion can pass, what a state assertion would catch, and how you would name each test.
 
-Use a valid Workshop from a fixture you create with the starter constructor. Here workshop is a fresh instance supplied to each test.
-
-```python
-import pytest
-
-def test_negative_materials_fee_raises_value_error(workshop):
-    with pytest.raises(ValueError, match="-100"):
-        workshop.materials_fee = -100
-
-def test_refused_materials_fee_preserves_old_fee(workshop):
-    old_fee = workshop.materials_fee
-    try:
-        workshop.materials_fee = -100
-    except ValueError:
-        pass
-    assert workshop.materials_fee == old_fee
-```
-
-The first test checks refusal and its message. The second isolates the state invariant. A broken setter that mutates and then raises passes the first and fails the second. Add a constructor test as additional practice to prove invalid initial values are refused.
-
-Run pytest -k materials. Temporarily remove the fix as described in the walkthrough after preserving it and any unrelated edits. Run the same tests and confirm they detect the missing rule. Reapply the fix and run the full suite.
+**Review** · Lessons 1.10, 2.3, 2.4, 2.7, and 2.9.

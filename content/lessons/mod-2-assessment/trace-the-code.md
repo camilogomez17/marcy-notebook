@@ -1,34 +1,11 @@
-Start with a passing baseline, then follow one booking end to end.
+This guide adapts the eight Riverside Community Hall investigations in `assessmentGuide.txt` into a workflow for any unfamiliar repository.
 
-## Set up the case study
+## Establish a baseline
 
-Follow README.md to install dependencies. Run commands from the repository root. The walkthrough expects 40 passing tests on the untouched starter snapshot. Record your actual baseline before editing.
+Read the ticket, rubric, setup instructions in `README.md`, and design notes. Find the entry point, core modules, and tests. Run the existing suite before editing and record the results. The Riverside walkthrough expects 40 passing tests in its starter snapshot. For another repository, use that project's setup and test instructions.
 
-```bash
-git status --short
-pytest
-python3 src/main.py
-```
+## Follow one action across layers
 
-## Book one ticket through the menu
+Run the app and perform one ordinary action. Follow the call chain from the entry point through the interface, coordinator, and domain object. At each step write what comes in, what gets returned or raised, and what data changes. Then trace a refusal and identify who detects the invalid request and who displays the error.
 
-Start in src/menu.py and follow the booking branch through venue.book() to Reservation.__init__(). Write down every call in order, including any helpers you observe. For each call, record the input, return value, and any state it changes.
-
-Open src/venue.py and identify the checks that run before the Reservation is created. Open src/menu.py and trace the booking refusal from the raise to the except ValueError handler. Repeat for every try block in the menu.
-
-## Compare code with DESIGN.md
-
-Pick a class from section 2. Locate each listed attribute and method in src/. Note omissions or stale names and point to the lines that prove them.
-
-## Keep experiments isolated
-
-Check git diff before an experiment. If a tracked file contains only your temporary edit, restore that file after the run. git restore discards its unstaged changes. Preserve your Workshop fix for Investigation 7 and keep any unrelated work.
-
-```bash
-git diff -- src/reservation.py
-git restore -- src/reservation.py
-```
-
-## Evidence to collect
-
-Menu handler > booking call > guards > Reservation constructor > data update > menu output. Write the exact helper names and line numbers from your copy.
+**Riverside field exercise.** Book one ticket and trace the menu handler in `src/menu.py` through the venue to the reservation constructor. Compare one class with its entry in `DESIGN.md`. Find which menu exception handler responds when the venue refuses a booking.
