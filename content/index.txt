@@ -200,3 +200,23 @@
   - [4. Trees & Breadth-First Search](https://marcylabschool.gitbook.io/swe/javascript/mod-x-ds-a/4-trees-bfs.md)
   - [5. Trees & Depth-First Search](https://marcylabschool.gitbook.io/swe/javascript/mod-x-ds-a/5-trees-dfs.md)
   - [6. Recursion](https://marcylabschool.gitbook.io/swe/javascript/mod-x-ds-a/6-recursion.md)
+
+## Python Module 2 Assessment Study Guide
+
+### Part I: Assessed concepts
+
+- [Classes, inheritance, and polymorphism](python-module-2-assessment-study-guide/classes-and-methods.md)
+- [Properties, validation, and refusals](python-module-2-assessment-study-guide/properties-and-refusals.md)
+- [Reading and extending existing code](python-module-2-assessment-study-guide/read-existing-code.md)
+- [Decorators and state transitions](python-module-2-assessment-study-guide/decorators-and-state.md)
+- [Testing results, exceptions, and state](python-module-2-assessment-study-guide/tests-and-evidence.md)
+- [Design, coordination, and UML](python-module-2-assessment-study-guide/design-and-ownership.md)
+- [Assessment craft and review checklist](python-module-2-assessment-study-guide/assessment-craft.md)
+
+### Part II: Working in an unfamiliar repository
+
+- [Establish a baseline and trace one action](python-module-2-assessment-study-guide/orientation.md)
+- [Predict behavior before editing](python-module-2-assessment-study-guide/inheritance-and-fees.md)
+- [Trace a shared interface and its guards](python-module-2-assessment-study-guide/shared-interfaces-and-guards.md)
+- [Locate mutations and test the change](python-module-2-assessment-study-guide/coordination-and-tests.md)
+- [Explain the design and finish the ticket](python-module-2-assessment-study-guide/handoff.md)
