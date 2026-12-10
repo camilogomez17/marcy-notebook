@@ -273,3 +273,24 @@ body:has(.book-reader) .site-header { flex: none; }
 @media (max-width: 30rem) {
   .page-controls button span { display: none; }
 }
+
+/* Keep setup titles centered and allow wrapping on narrow covers. */
+.setup-cover {
+  flex-direction: column;
+  gap: clamp(.5rem, 2vw, 1rem);
+  text-align: center;
+}
+.setup-cover img {
+  width: 48%;
+  max-width: 5rem;
+  flex-shrink: 0;
+}
+.setup-cover h2 {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-align: center;
+  font-size: clamp(.85rem, 2.8vw, 1.6rem);
+}
