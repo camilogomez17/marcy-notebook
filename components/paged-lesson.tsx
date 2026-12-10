@@ -97,6 +97,8 @@ export default function PagedLesson({
       goToHash();
     });
     observer.observe(pane);
+    const onToggle = () => requestAnimationFrame(goToHash);
+    pane.addEventListener("toggle", onToggle, true);
     const frame = requestAnimationFrame(goToHash);
     pane.addEventListener("load", goToHash, true);
     pane.addEventListener("scroll", measure);
@@ -104,6 +106,7 @@ export default function PagedLesson({
 
     return () => {
       observer.disconnect();
+      pane.removeEventListener("toggle", onToggle, true);
       cancelAnimationFrame(frame);
       pane.removeEventListener("load", goToHash, true);
       pane.removeEventListener("scroll", measure);

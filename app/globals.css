@@ -34,10 +34,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--text); outline
 .catalog { max-width: 66.5rem; }
 .reader { max-width: 75rem; }
 h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -.035em; }
-.bookshelf { padding-top: 1.25rem; }
+.bookshelf { width: 100%; box-sizing: border-box; padding-top: 1.25rem; text-align: center; }
 .book-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 15rem));
+  grid-template-columns: repeat(4, minmax(0, 15rem));
+  justify-content: center;
   gap: clamp(1rem, 4vw, 2rem);
   margin-top: clamp(1.5rem, 4vw, 3rem);
   padding-right: .45rem;
@@ -52,11 +53,12 @@ h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; line-height: 1.1; l
   border: 1px solid var(--text);
   border-radius: .18rem .55rem .55rem .18rem;
   color: #000;
-  background: #fff;
+  background: #b0b0b0;
   box-shadow: .23rem .26rem 0 var(--page), .28rem .31rem 0 var(--text),
               .4rem .45rem 0 var(--page), .45rem .5rem 0 var(--text);
-  padding: clamp(.7rem, 3.3vw, 2rem);
-  padding-left: clamp(1.05rem, 4vw, 2.5rem);
+  min-width: 0;
+  padding: clamp(.25rem, 2vw, 1.5rem);
+  padding-left: clamp(.4rem, 2.5vw, 1.9rem);
 }
 .book-cover::before {
   position: absolute;
@@ -304,3 +306,14 @@ body:has(.book-reader) .site-header { flex: none; }
 .contents-tree a { display: block; }
 .contents-tree a:hover, .contents-tree summary:hover { background: #171717; }
 .contents-tree .section-intro { margin-left: 1rem; font-size: .85rem; }
+
+@media (max-width: 40rem) {
+  .book-row { gap: .65rem; }
+  .setup-cover { gap: .25rem; }
+  .setup-cover h2 { font-size: clamp(.55rem, 2.3vw, .85rem); }
+}
+.contents-article { font-size: clamp(.8rem, 1.6vw, 1rem); overflow-wrap: anywhere; }
+.contents-article h1 { font-size: clamp(1.25rem, 4vw, 3.25rem); break-after: avoid-column; }
+.contents-tree li, .contents-tree details { break-inside: auto; }
+.contents-tree summary, .contents-tree a { break-inside: avoid-column; padding-block: .3rem; }
+.contents-tree summary { break-after: avoid-column; }

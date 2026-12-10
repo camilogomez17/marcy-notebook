@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import PagedLesson from "@/components/paged-lesson";
 import { books, lessonHref, type Topic } from "@/lib/curriculum";
 
 type Node = { page: Topic; index: number; children: Node[] };
@@ -23,7 +24,7 @@ function ContentsTree({ nodes }: { nodes: Node[] }) {
       {nodes.map(({ page, index, children }) => (
         <li key={page.slug} id={`page-${index + 1}`}>
           {children.length ? (
-            <details>
+            <details open>
               <summary>{page.title}</summary>
               <Link className="section-intro" href={lessonHref(page.slug)} prefetch={false}>Read section</Link>
               <ContentsTree nodes={children} />
@@ -57,14 +58,18 @@ async function Contents({ params }: Pick<Props, "params">) {
   if (!book || !book.pages.length) notFound();
 
   return (
-    <main className="reader">
+    <main className="reader book-reader">
       <header className="book-page-header">
         <Link href="/">← Bookshelf</Link>
       </header>
-      <h1>Table of Contents</h1>
-      <nav className="contents-navigation" aria-label={book.title + " contents"}>
-        <ContentsTree nodes={makeTree(book.pages)} />
-      </nav>
+      <PagedLesson key={book.slug} book={book.title} totalPages={book.pages.length} next={lessonHref(book.pages[0].slug)}>
+        <article className="contents-article">
+          <h1>Table of Contents</h1>
+          <nav className="contents-navigation" aria-label={book.title + " contents"}>
+            <ContentsTree nodes={makeTree(book.pages)} />
+          </nav>
+        </article>
+      </PagedLesson>
     </main>
   );
 }
