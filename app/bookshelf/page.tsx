@@ -1,4 +1,5 @@
 import Image from "next/image";
+import MatrixRain from "@/components/MatrixRain";
 import Link from "next/link";
 import { Suspense } from "react";
 import { books, readLesson, lessonHref } from "@/lib/curriculum";
@@ -12,11 +13,15 @@ type SearchParams = Promise<{ q?: string | string[] }>;
 
 export default function Bookshelf({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="catalog bookshelf">
-      <h1>Bookshelf</h1>
+    <main className="relative isolate min-h-[100dvh] overflow-hidden bg-neutral-950 p-3 text-white sm:p-10">
+      <MatrixRain />
+      <section className="mx-auto min-h-[70vh] max-w-5xl overflow-hidden rounded-2xl border border-white/20 bg-neutral-950/85 shadow-2xl backdrop-blur-xl">
+      <header className="flex items-center gap-3 border-b border-white/10 bg-white/10 px-4 py-3"><Link href="/" aria-label="Return to desktop" className="grid h-7 w-7 place-items-center rounded-full bg-red-400 text-black hover:bg-red-300">×</Link><span aria-hidden="true" className="h-3 w-3 rounded-full bg-yellow-400"/><span aria-hidden="true" className="h-3 w-3 rounded-full bg-green-400"/><h1 className="ml-2 text-sm font-semibold">Bookshelf</h1><Link href="/" className="ml-auto text-xs text-neutral-300 hover:text-white">Desktop</Link></header>
+      <div className="p-4 sm:p-8">
       <Suspense fallback={<><SearchForm query="" /><BookGrid /></>}>
         <BookshelfContent searchParams={searchParams} />
       </Suspense>
+      </div></section>
     </main>
   );
 }
@@ -46,10 +51,10 @@ async function BookshelfContent({ searchParams }: { searchParams: SearchParams }
 
 function SearchForm({ query }: { query: string }) {
   return (
-    <form action="/bookshelf" role="search" className="mx-auto mt-6 flex w-full max-w-xl flex-wrap gap-2">
+    <form action="/bookshelf" role="search" className="mb-6 flex w-full flex-wrap gap-2">
       <label htmlFor="book-search" className="sr-only">Search study content</label>
-      <input id="book-search" name="q" type="search" defaultValue={query} placeholder="Search books, topics, and content" className="min-w-0 flex-1 rounded border border-neutral-500 bg-neutral-900 px-3 py-2" />
-      <button type="submit" className="rounded border border-neutral-500 px-4 py-2">Search</button>
+      <input id="book-search" name="q" type="search" defaultValue={query} placeholder="Search books, topics, and content" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white" />
+      <button type="submit" className="rounded-lg bg-white/10 px-4 py-2 text-sm hover:bg-white/20">Search</button>
       {query && <Link href="/bookshelf" className="px-2 py-2 underline">Clear</Link>}
     </form>
   );
@@ -57,14 +62,16 @@ function SearchForm({ query }: { query: string }) {
 
 function BookGrid() {
   return (
-    <nav className="book-row" aria-label="Curriculum books">
+    <nav className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-6" aria-label="Curriculum books">
       {books.filter((book) => book.pages.length > 0).map((book) => {
         const setup = book.slug.match(/^environment-set-up-(python|javascript)$/);
         const logo = logos[setup?.[1] ?? book.slug];
         return (
-          <Link className={`book-cover${setup ? " setup-cover" : ""}`} key={book.slug} href={`/books/${book.slug}`} aria-label={book.title}>
-            {logo && <Image src={logo} alt="" width={128} height={128} unoptimized />}
-            {setup ? <h2>Environment Set Up</h2> : !logo && <h2>{book.title}</h2>}
+          <Link className="group flex min-w-0 flex-col items-center gap-3 rounded-xl p-3 text-center hover:bg-white/10" key={book.slug} href={`/books/${book.slug}`} aria-label={book.title}>
+            <span className={`relative grid h-20 w-20 place-items-center rounded-2xl border border-white/20 shadow-lg sm:h-24 sm:w-24 ${setup?.[1] === "javascript" || book.slug === "javascript" ? "bg-yellow-100" : "bg-blue-100"}`}>
+              {logo ? <Image src={logo} alt="" width={48} height={48} unoptimized /> : <span className="text-3xl text-blue-900">▤</span>}
+              {setup && <span className="absolute bottom-1 right-1 rounded-md bg-neutral-800 px-1 text-xs text-white">Setup</span>}
+            </span><h2 className="text-xs font-medium sm:text-sm">{book.title}</h2>
           </Link>
         );
       })}
