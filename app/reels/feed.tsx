@@ -487,7 +487,7 @@ export default function Feed({books}:{books:Book[]}){
    const q=new URLSearchParams({book:b.slug,exclude:(seen.current[b.slug]??[]).slice(-80).join(",")});
    const res=await fetch("/api/reels?"+q,{cache:"no-store"});if(!res.ok)throw Error("No reel available");
    const data:Reel=await res.json();if(token!==request.current)return;
-   seen.current[b.slug]=[...(seen.current[b.slug]??[]),data.id].slice(-80);setStyle(++sequence.current%instruments.length);setSpeed(speeds[Math.floor(Math.random()*speeds.length)]);if(!tracks.current.length){tracks.current=shuffledTracks();if(tracks.current[tracks.current.length-1]===lastTrack.current){const a=tracks.current;[a[0],a[a.length-1]]=[a[a.length-1],a[0]];}}const chosen=tracks.current.pop()!;lastTrack.current=chosen;setTrack(chosen);setReel(data);
+   seen.current[b.slug]=[...(seen.current[b.slug]??[]),data.id].slice(-80);const instrumentIndex=++sequence.current%instruments.length;setStyle(instrumentIndex);setSpeed(["Violin","Cello"].includes(instruments[instrumentIndex].name)?1.25:speeds[Math.floor(Math.random()*speeds.length)]);if(!tracks.current.length){tracks.current=shuffledTracks();if(tracks.current[tracks.current.length-1]===lastTrack.current){const a=tracks.current;[a[0],a[a.length-1]]=[a[a.length-1],a[0]];}}const chosen=tracks.current.pop()!;lastTrack.current=chosen;setTrack(chosen);setReel(data);
   }catch{if(token===request.current)setError("Unable to load a reel. Try again.");}
   finally{if(token===request.current)setLoading(false);}
  }
