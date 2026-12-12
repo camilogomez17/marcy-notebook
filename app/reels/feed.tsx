@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from "react";
 function playBackground(ctx:AudioContext,style:number){
  const start=ctx.currentTime;
  const master=ctx.createGain();master.connect(ctx.destination);
- master.gain.setValueAtTime(0,start);master.gain.linearRampToValueAtTime(0.075,start+0.6);master.gain.setValueAtTime(0.075,start+13);master.gain.linearRampToValueAtTime(0,start+15);
+ master.gain.setValueAtTime(0,start);master.gain.linearRampToValueAtTime(0.45,start+0.6);master.gain.setValueAtTime(0.45,start+13);master.gain.linearRampToValueAtTime(0,start+15);
  const nodes:OscillatorNode[]=[];
  function note(hz:number,offset:number,duration:number,volume:number,type:OscillatorType="sine"){
   const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+offset,end=Math.min(start+15,t+duration);
