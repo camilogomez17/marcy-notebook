@@ -151,6 +151,38 @@ export default function PagedLesson({
     return () => window.removeEventListener("keydown", turnWithKey);
   }, [turn]);
 
+  const [speaking, setSpeaking] = useState(false);
+  const speechRun = useRef(0);
+  const stopSpeech = useCallback(() => {
+    speechRun.current++;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+  }, []);
+  useEffect(() => () => {
+    speechRun.current++;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
+  const toggleSpeech = () => {
+    if (speaking) { stopSpeech(); return; }
+    if (!("speechSynthesis" in window)) return;
+    const text = columnsRef.current?.innerText.trim();
+    if (!text) return;
+    const chunks = text.match(/[^.!?\n]+[.!?]?|[.!?]+/g)?.flatMap(part => part.match(/.{1,180}(?:\s|$)|.{1,180}/g) || []).map(part => part.trim()).filter(Boolean) || [];
+    const run = ++speechRun.current;
+    window.speechSynthesis.cancel();
+    setSpeaking(true);
+    const speak = (index: number) => {
+      if (run !== speechRun.current) return;
+      if (index >= chunks.length) { setSpeaking(false); return; }
+      const utterance = new SpeechSynthesisUtterance(chunks[index]);
+      utterance.volume = 0.8;
+      utterance.onend = () => speak(index + 1);
+      utterance.onerror = () => { if (run === speechRun.current) setSpeaking(false); };
+      window.speechSynthesis.speak(utterance);
+    };
+    speak(0);
+  };
+
   const visibleBlank = position.pagesPerTurn === 2 ? blank : 0;
   const start = position.index * position.pagesPerTurn - visibleBlank;
   const first = Math.max(0, start);
@@ -211,6 +243,14 @@ export default function PagedLesson({
 
   return (
     <>
+      <div className="flex shrink-0 justify-end pb-1">
+        <button type="button" onClick={toggleSpeech} aria-pressed={speaking} aria-label={speaking ? "Stop reading aloud" : "Read aloud"} title={speaking ? "Stop reading aloud" : "Read aloud"} className="grid h-9 w-9 place-items-center rounded-lg border border-current/20 hover:bg-neutral-500/15 focus-visible:outline focus-visible:outline-2">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4z"/>
+            {speaking ? <path d="m16 9 6 6m0-6-6 6"/> : <><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></>}
+          </svg>
+        </button>
+      </div>
       <div ref={viewport} className="page-viewport">
         <div ref={columnsRef} className="page-columns">
           {blank > 0 && <div className="opening-blank" aria-hidden="true" />}
