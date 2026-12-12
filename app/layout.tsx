@@ -15,6 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>
+        <style>{`body:has(> .marcy-desktop) > .site-header { display: none; }`}</style>
         <header className="site-header">
           <Link href="/">Marcy Notebook</Link>
           <nav className="section-links" aria-label="Main navigation">
