@@ -153,34 +153,77 @@ export default function PagedLesson({
 
   const [speaking, setSpeaking] = useState(false);
   const speechRun = useRef(0);
+  const lastSpread = useRef("");
+  const speechKey = "marcy-reader-enabled:" + book;
   const stopSpeech = useCallback(() => {
     speechRun.current++;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    try { sessionStorage.removeItem(speechKey); } catch {}
+    lastSpread.current = "";
     setSpeaking(false);
-  }, []);
-  useEffect(() => () => {
-    speechRun.current++;
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  }, []);
-  const toggleSpeech = () => {
-    if (speaking) { stopSpeech(); return; }
-    if (!("speechSynthesis" in window)) return;
-    const text = columnsRef.current?.innerText.trim();
-    if (!text) return;
-    const chunks = text.match(/[^.!?\n]+[.!?]?|[.!?]+/g)?.flatMap(part => part.match(/.{1,180}(?:\s|$)|.{1,180}/g) || []).map(part => part.trim()).filter(Boolean) || [];
+  }, [speechKey]);
+  useEffect(() => {
+    try { setSpeaking(sessionStorage.getItem(speechKey) === "1"); } catch {}
+    return () => {
+      speechRun.current++;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      lastSpread.current = "";
+    };
+  }, [speechKey]);
+  const readSpread = useCallback(() => {
+    const pane = viewport.current;
+    const columns = columnsRef.current;
+    const layout = geometry();
+    if (!pane || !columns || !layout || !("speechSynthesis" in window)) return;
+    const index = Math.round(pane.scrollLeft / layout.stride);
+    const key = [page, index, layout.pagesPerTurn, pane.clientWidth].join(":");
+    if (lastSpread.current === key) return;
+    lastSpread.current = key;
     const run = ++speechRun.current;
     window.speechSynthesis.cancel();
-    setSpeaking(true);
-    const speak = (index: number) => {
-      if (run !== speechRun.current) return;
-      if (index >= chunks.length) { setSpeaking(false); return; }
-      const utterance = new SpeechSynthesisUtterance(chunks[index]);
+    const bounds = pane.getBoundingClientRect();
+    const walker = document.createTreeWalker(columns, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const parts: string[] = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const value = node.textContent || "";
+      if (!value.trim() || node.parentElement?.closest("[aria-hidden=true], script, style")) continue;
+      const words = /\S+\s*/g;
+      for (const match of value.matchAll(words)) {
+        const start = match.index ?? 0;
+        range.setStart(node, start);
+        range.setEnd(node, start + match[0].trimEnd().length);
+        if (Array.from(range.getClientRects()).some(rect =>
+          rect.width > 0 && rect.height > 0 &&
+          rect.left + rect.width / 2 >= bounds.left &&
+          rect.left + rect.width / 2 < bounds.right &&
+          rect.bottom > bounds.top && rect.top < bounds.bottom
+        )) parts.push(match[0].trim());
+      }
+    }
+    const chunks = parts.join(" ").match(/.{1,180}(?:\s|$)|.{1,180}/g) || [];
+    const speak = (i: number) => {
+      if (run !== speechRun.current || i >= chunks.length) return;
+      const utterance = new SpeechSynthesisUtterance(chunks[i].trim());
       utterance.volume = 0.8;
-      utterance.onend = () => speak(index + 1);
-      utterance.onerror = () => { if (run === speechRun.current) setSpeaking(false); };
+      utterance.onend = () => speak(i + 1);
+      utterance.onerror = () => { if (run === speechRun.current) lastSpread.current = ""; };
       window.speechSynthesis.speak(utterance);
     };
     speak(0);
+  }, [geometry, page]);
+  useEffect(() => {
+    if (!speaking) return;
+    const frame = requestAnimationFrame(readSpread);
+    return () => cancelAnimationFrame(frame);
+  }, [speaking, position.index, position.pagesPerTurn, position.count, readSpread]);
+  const toggleSpeech = () => {
+    if (speaking) { stopSpeech(); return; }
+    if (!("speechSynthesis" in window)) return;
+    try { sessionStorage.setItem(speechKey, "1"); } catch {}
+    setSpeaking(true);
+    readSpread();
   };
 
   const visibleBlank = position.pagesPerTurn === 2 ? blank : 0;
