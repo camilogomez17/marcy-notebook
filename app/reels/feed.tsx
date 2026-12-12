@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
 // Short, simplified melodic motifs from traditional and public-domain compositions.
-// Eight synthesized instruments and three tempo presets; no third-party recordings.
+// Six synthesized instruments and three tempo presets; no third-party recordings.
 const melodies: [string,string][] = [
  [
   "Ode to Joy",
@@ -408,8 +408,6 @@ const melodies: [string,string][] = [
 const instruments=[
  {name:"Grand piano",partials:[1,.55,.26,.12,.06],attack:.008,decay:1.2,sustain:false,vibrato:0},
  {name:"Acoustic guitar",partials:[1,.65,.38,.19,.09],attack:.005,decay:.85,sustain:false,vibrato:0},
- {name:"Violin",partials:[1,.72,.48,.33,.22,.15],attack:.09,decay:1,sustain:true,vibrato:.006},
- {name:"Cello",partials:[1,.8,.36,.18,.1],attack:.12,decay:1,sustain:true,vibrato:.004},
  {name:"Harp",partials:[1,.32,.12,.05],attack:.005,decay:1.6,sustain:false,vibrato:0},
  {name:"Flute",partials:[1,.12,.06,.02],attack:.06,decay:1,sustain:true,vibrato:.003},
  {name:"Classical guitar",partials:[1,.4,.2,.08],attack:.009,decay:.7,sustain:false,vibrato:0},
@@ -438,7 +436,7 @@ function playBackground(ctx:AudioContext,instrumentIndex:number,track:number,spe
  const wave=ctx.createPeriodicWave(real,imag);
  for(let i=0;i*beat<15;i++){
   const t=start+i*beat;
-  const hz=frequency(song.notes[i%song.notes.length],instrumentIndex===3?-12:0);
+  const hz=frequency(song.notes[i%song.notes.length],0);
   const end=Math.min(start+15,t+(instrument.sustain?beat*.98:Math.max(beat,instrument.decay)));
   const osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.setPeriodicWave(wave);osc.frequency.value=hz;
@@ -487,7 +485,7 @@ export default function Feed({books}:{books:Book[]}){
    const q=new URLSearchParams({book:b.slug,exclude:(seen.current[b.slug]??[]).slice(-80).join(",")});
    const res=await fetch("/api/reels?"+q,{cache:"no-store"});if(!res.ok)throw Error("No reel available");
    const data:Reel=await res.json();if(token!==request.current)return;
-   seen.current[b.slug]=[...(seen.current[b.slug]??[]),data.id].slice(-80);const instrumentIndex=++sequence.current%instruments.length;setStyle(instrumentIndex);setSpeed(["Violin","Cello"].includes(instruments[instrumentIndex].name)?1.25:speeds[Math.floor(Math.random()*speeds.length)]);if(!tracks.current.length){tracks.current=shuffledTracks();if(tracks.current[tracks.current.length-1]===lastTrack.current){const a=tracks.current;[a[0],a[a.length-1]]=[a[a.length-1],a[0]];}}const chosen=tracks.current.pop()!;lastTrack.current=chosen;setTrack(chosen);setReel(data);
+   seen.current[b.slug]=[...(seen.current[b.slug]??[]),data.id].slice(-80);const instrumentIndex=++sequence.current%instruments.length;setStyle(instrumentIndex);setSpeed(speeds[Math.floor(Math.random()*speeds.length)]);if(!tracks.current.length){tracks.current=shuffledTracks();if(tracks.current[tracks.current.length-1]===lastTrack.current){const a=tracks.current;[a[0],a[a.length-1]]=[a[a.length-1],a[0]];}}const chosen=tracks.current.pop()!;lastTrack.current=chosen;setTrack(chosen);setReel(data);
   }catch{if(token===request.current)setError("Unable to load a reel. Try again.");}
   finally{if(token===request.current)setLoading(false);}
  }
