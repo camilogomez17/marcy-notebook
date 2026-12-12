@@ -18,7 +18,7 @@ export default function MatrixRain() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let width = 0;
     let height = 0;
-    let columns: number[] = [];
+    let columns: {row:number; word:ReturnType<typeof token>; offset:number; speed:number; progress:number}[] = [];
     let animationFrame = 0;
     const fontSize = 16;
 
@@ -31,9 +31,7 @@ export default function MatrixRain() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      columns = Array.from({ length: Math.ceil(width / 112) }, () =>
-        Math.random() * (height / fontSize)
-      );
+      columns = Array.from({ length: Math.ceil(width / fontSize) }, () => ({row:Math.floor(Math.random()*height/fontSize),word:token(),offset:0,speed:0.25+Math.random()*0.45,progress:1}));
       context.fillStyle = "#080808";
       context.fillRect(0, 0, width, height);
     };
@@ -43,18 +41,16 @@ export default function MatrixRain() {
       context.fillRect(0, 0, width, height);
       context.font = `${fontSize}px "JetBrains Mono", monospace`;
 
-      columns.forEach((position, index) => {
-        const glyph = token();
-        const x = index * 112;
-        const y = position * fontSize;
-        context.fillStyle = glyph.color;
-        context.fillText(glyph.text, x, y);
-
-        if (y > height && Math.random() > 0.975) {
-          columns[index] = 0;
-        } else {
-          columns[index] += 0.35 + Math.random() * 0.55;
-        }
+      columns.forEach((column, index) => {
+        column.progress += column.speed;
+        if(column.progress < 1) return;
+        column.progress -= 1;
+        context.fillStyle = column.word.color;
+        context.fillText(column.word.text[column.offset], index * fontSize, column.row * fontSize);
+        column.offset++;
+        if(column.offset >= column.word.text.length){column.word=token();column.offset=0;}
+        column.row++;
+        if(column.row*fontSize > height && Math.random()>0.95) column.row=0;
       });
 
       animationFrame = window.requestAnimationFrame(draw);
@@ -67,14 +63,9 @@ export default function MatrixRain() {
       context.fillRect(0, 0, width, height);
       context.font = `${fontSize}px "JetBrains Mono", monospace`;
       
-      columns.forEach((position, index) => {
-        const glyph = token();
-        context.fillStyle = glyph.color;
-        context.fillText(
-          glyph.text,
-          index * 112,
-          (position % Math.max(1, height / fontSize)) * fontSize
-        );
+      columns.forEach((column,index)=>{
+        context.fillStyle=column.word.color;
+        [...column.word.text].forEach((letter,i)=>context.fillText(letter,index*fontSize,((column.row+i)%Math.max(1,Math.floor(height/fontSize)))*fontSize));
       });
     }
 
