@@ -3,7 +3,408 @@ import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
 // Short, simplified melodic motifs from traditional and public-domain compositions.
 // Four original arrangement presets per motif; no third-party recordings.
-const melodies: [string,string][] = [["Ode to Joy","E E F G G F E D C C D E E D D"],["Twinkle Twinkle Little Star","C C G G A A G F F E E D D C"],["Frère Jacques","C D E C C D E C E F G E F G"],["Mary Had a Little Lamb","E D C D E E E D D D E G G"],["London Bridge","G A G F E F G D E F E F G"],["Row Row Row Your Boat","C C C D E E D E F G"],["Old MacDonald","G G G D E E D B B A A G"],["Brahms Lullaby","E E G E E G E G C5 B A A G"],["Amazing Grace","G3 C E C E D C A3 G3 G3 C E C E D G"],["Auld Lang Syne","G3 C C C E D C D E C C E G A"],["Greensleeves","A3 C D E F E D B3 G3 A3 B3 C A3 A3"],["Für Elise","E5 D#5 E5 D#5 E5 B D5 C5 A"],["Beethoven Fifth","G G G Eb F F F D"],["Bach Minuet in G (Petzold)","D5 G A B C5 D5 G G E5 C5 D5 E5 F#5 G5"],["When the Saints Go Marching In","C E F G C E F G C E F G E C E D"],["Yankee Doodle","C C D E C E D G3 C C D E C B3 G3"],["Jingle Bells","E E E E E E E G C D E"],["Silent Night","G A G E G A G E D5 D5 B C5 C5 G"],["Deck the Halls","G F E D C D E C D E F D E D C"],["Joy to the World","C5 B A G F E D C G A A B B C5"],["Scarborough Fair (traditional)","A3 A3 E E B C5 B A C5 B G E"],["Oh Susanna","C D E G G A G E C D E E D C D"],["Camptown Races","G G E G A G E E D E D"],["My Bonnie Lies over the Ocean","G3 E D C D C A3 G3 E D C C B3 C D"],["For He's a Jolly Good Fellow","G3 C C C B3 C D C C B3 C D"]];
+const melodies: [string,string][] = [
+ [
+  "Ode to Joy",
+  "E E F G G F E D C C D E E D D"
+ ],
+ [
+  "Twinkle Twinkle Little Star",
+  "C C G G A A G F F E E D D C"
+ ],
+ [
+  "Frère Jacques",
+  "C D E C C D E C E F G E F G"
+ ],
+ [
+  "Mary Had a Little Lamb",
+  "E D C D E E E D D D E G G"
+ ],
+ [
+  "London Bridge",
+  "G A G F E F G D E F E F G"
+ ],
+ [
+  "Row Row Row Your Boat",
+  "C C C D E E D E F G"
+ ],
+ [
+  "Old MacDonald",
+  "G G G D E E D B B A A G"
+ ],
+ [
+  "Brahms Lullaby",
+  "E E G E E G E G C5 B A A G"
+ ],
+ [
+  "Amazing Grace",
+  "G3 C E C E D C A3 G3 G3 C E C E D G"
+ ],
+ [
+  "Auld Lang Syne",
+  "G3 C C C E D C D E C C E G A"
+ ],
+ [
+  "Greensleeves",
+  "A3 C D E F E D B3 G3 A3 B3 C A3 A3"
+ ],
+ [
+  "Für Elise",
+  "E5 D#5 E5 D#5 E5 B D5 C5 A"
+ ],
+ [
+  "Beethoven Fifth",
+  "G G G Eb F F F D"
+ ],
+ [
+  "Bach Minuet in G (Petzold)",
+  "D5 G A B C5 D5 G G E5 C5 D5 E5 F#5 G5"
+ ],
+ [
+  "When the Saints Go Marching In",
+  "C E F G C E F G C E F G E C E D"
+ ],
+ [
+  "Yankee Doodle",
+  "C C D E C E D G3 C C D E C B3 G3"
+ ],
+ [
+  "Jingle Bells",
+  "E E E E E E E G C D E"
+ ],
+ [
+  "Silent Night",
+  "G A G E G A G E D5 D5 B C5 C5 G"
+ ],
+ [
+  "Deck the Halls",
+  "G F E D C D E C D E F D E D C"
+ ],
+ [
+  "Joy to the World",
+  "C5 B A G F E D C G A A B B C5"
+ ],
+ [
+  "Scarborough Fair (traditional)",
+  "A3 A3 E E B C5 B A C5 B G E"
+ ],
+ [
+  "Oh Susanna",
+  "C D E G G A G E C D E E D C D"
+ ],
+ [
+  "Camptown Races",
+  "G G E G A G E E D E D"
+ ],
+ [
+  "My Bonnie Lies over the Ocean",
+  "G3 E D C D C A3 G3 E D C C B3 C D"
+ ],
+ [
+  "For He's a Jolly Good Fellow",
+  "G3 C C C B3 C D C C B3 C D"
+ ],
+ [
+  "Happy Birthday",
+  "C C D C F E C C D C G F"
+ ],
+ [
+  "Itsy Bitsy Spider",
+  "G3 C C C D E E E D C D E C"
+ ],
+ [
+  "Three Blind Mice",
+  "E D C E D C G F F E G F F E"
+ ],
+ [
+  "Hickory Dickory Dock",
+  "G E E F D D C D E F G"
+ ],
+ [
+  "Pop Goes the Weasel",
+  "C C D D E G E C C D D E C"
+ ],
+ [
+  "This Old Man",
+  "G E G G E G A G F E D E F E D"
+ ],
+ [
+  "Skip to My Lou",
+  "E C E C G E G E F D F D"
+ ],
+ [
+  "She'll Be Coming Round the Mountain",
+  "G3 C C C C E G G G E C"
+ ],
+ [
+  "Home on the Range",
+  "G3 C C D E C D E F G"
+ ],
+ [
+  "Oh My Darling Clementine",
+  "G3 G3 G3 E3 C C C G3 G3 C E E D C"
+ ],
+ [
+  "Red River Valley",
+  "G3 C E E E D C D E C G3"
+ ],
+ [
+  "My Country Tis of Thee",
+  "C C D B3 C D E E F E D C"
+ ],
+ [
+  "America the Beautiful",
+  "G G E E G G D D E F G A"
+ ],
+ [
+  "The Star-Spangled Banner",
+  "G E C E G C5 E5 D5 C5 E F# G"
+ ],
+ [
+  "Battle Hymn of the Republic",
+  "C C C C C B3 C D E E E D C"
+ ],
+ [
+  "Beautiful Dreamer",
+  "G E E D C D E G E D C"
+ ],
+ [
+  "Jeanie with the Light Brown Hair",
+  "G E F G C5 B A G E"
+ ],
+ [
+  "My Old Kentucky Home",
+  "C E G G A G E C D E"
+ ],
+ [
+  "Home Sweet Home",
+  "G3 C C E D C D E F E D"
+ ],
+ [
+  "The Last Rose of Summer",
+  "G3 C E G E D C D E C"
+ ],
+ [
+  "Danny Boy (Londonderry Air)",
+  "C D E F E F A G E C D E"
+ ],
+ [
+  "Loch Lomond",
+  "G3 C C D E G E D C D E"
+ ],
+ [
+  "The Skye Boat Song",
+  "G3 C E G E C G3 A3 C D"
+ ],
+ [
+  "The Ash Grove",
+  "G3 C E G C5 B A G F E D"
+ ],
+ [
+  "The Water Is Wide",
+  "C E F G G A G E F E D C"
+ ],
+ [
+  "Shenandoah",
+  "G3 C C C D E F E D C D"
+ ],
+ [
+  "Wayfaring Stranger",
+  "A3 A3 C D E E D C A3"
+ ],
+ [
+  "Swing Low Sweet Chariot",
+  "G E G E C E D C"
+ ],
+ [
+  "Nobody Knows the Trouble I've Seen",
+  "G E G A G E D C"
+ ],
+ [
+  "Go Down Moses",
+  "A3 A3 E E D C B3 A3"
+ ],
+ [
+  "Sometimes I Feel Like a Motherless Child",
+  "A3 C D E D C A3 G3"
+ ],
+ [
+  "Michael Row the Boat Ashore",
+  "C E G E G A G E"
+ ],
+ [
+  "Down by the Riverside",
+  "G3 C C C E G G E C"
+ ],
+ [
+  "Rock of Ages",
+  "C C E G G F E D C"
+ ],
+ [
+  "Holy Holy Holy (Nicaea)",
+  "C C E E G G A A A G E"
+ ],
+ [
+  "Abide with Me",
+  "E E D C D G F E D C"
+ ],
+ [
+  "Nearer My God to Thee (Bethany)",
+  "G E D C D E F E D"
+ ],
+ [
+  "What a Friend We Have in Jesus",
+  "G G A G E C C D E"
+ ],
+ [
+  "Jesus Loves Me",
+  "G E E D E G G G A A G E"
+ ],
+ [
+  "Onward Christian Soldiers",
+  "G3 C C C D E E E F G"
+ ],
+ [
+  "All Creatures of Our God and King",
+  "C C D E C E F G"
+ ],
+ [
+  "Doxology (Old Hundredth)",
+  "C C B3 A3 G3 C D E E D C"
+ ],
+ [
+  "Hark the Herald Angels Sing",
+  "C F F E F A A G C5 C5 C5 Bb A"
+ ],
+ [
+  "O Come All Ye Faithful",
+  "G3 G3 D G3 A3 D E A3 D"
+ ],
+ [
+  "O Christmas Tree",
+  "G3 C C C D E E E D E F B3 D C"
+ ],
+ [
+  "We Wish You a Merry Christmas",
+  "G3 C C D C B3 A3 A3 D D E D C B3"
+ ],
+ [
+  "The First Noel",
+  "E D C D E F G A B A G"
+ ],
+ [
+  "God Rest Ye Merry Gentlemen",
+  "A3 A3 E E D C B3 A3 G3 A3 B3 C D E"
+ ],
+ [
+  "Good King Wenceslas",
+  "G G G A G G D E D E F# G"
+ ],
+ [
+  "Away in a Manger (Mueller)",
+  "G C5 C5 B A A G E D C"
+ ],
+ [
+  "O Little Town of Bethlehem (St Louis)",
+  "E E E D E G G F E D"
+ ],
+ [
+  "Carol of the Bells (Shchedryk)",
+  "G F# G E G F# G E"
+ ],
+ [
+  "Up on the Housetop",
+  "G G E F G C5 A G E C"
+ ],
+ [
+  "Jolly Old Saint Nicholas",
+  "E E E E D D D D C E G E"
+ ],
+ [
+  "Angels We Have Heard on High",
+  "E E E G G F E F G E D C"
+ ],
+ [
+  "We Three Kings",
+  "E D C B3 A3 B3 C B3 A3"
+ ],
+ [
+  "O Holy Night",
+  "C E G G A A F A C5"
+ ],
+ [
+  "La Marseillaise",
+  "G3 G3 G3 C C D D G E C"
+ ],
+ [
+  "Rule Britannia",
+  "C C C D E F G G A G"
+ ],
+ [
+  "Waltzing Matilda",
+  "G3 C C C E G G E C"
+ ],
+ [
+  "Funiculì Funiculà",
+  "G G G A G E G G A G"
+ ],
+ [
+  "Santa Lucia",
+  "G E G E D C D E F G"
+ ],
+ [
+  "La Cucaracha",
+  "C C C F A C C C F A"
+ ],
+ [
+  "Cielito Lindo",
+  "G E C E G E C E G A G F E"
+ ],
+ [
+  "Hava Nagila",
+  "E E G# G# A A G# F E"
+ ],
+ [
+  "Korobeiniki",
+  "E5 B C5 D5 C5 B A A C5 E5 D5 C5"
+ ],
+ [
+  "Kalinka",
+  "E E F E D C B3 C D E"
+ ],
+ [
+  "Song of the Volga Boatmen",
+  "A3 E E D C B3 A3"
+ ],
+ [
+  "Sakura Sakura",
+  "A A B A A B A B C5 B A B A F"
+ ],
+ [
+  "Arirang",
+  "G A G E G A G E D E G"
+ ],
+ [
+  "Aloha Oe",
+  "G E C E G A G E D C"
+ ],
+ [
+  "Can Can (Offenbach)",
+  "G E F D C B3 A3 G3 G3 A3 B3 C"
+ ],
+ [
+  "William Tell Overture (Rossini)",
+  "G3 G3 G3 C C C G3 C E G"
+ ],
+ [
+  "Eine kleine Nachtmusik",
+  "G3 D G3 D G3 D G B G B G"
+ ],
+ [
+  "Mozart Turkish March",
+  "B A G# A C5 D5 C5 B C5 E5"
+ ]
+];
 const arrangements=[{tempo:.46,shift:0},{tempo:.56,shift:2},{tempo:.38,shift:-2},{tempo:.66,shift:5}];
 const library=melodies.flatMap(([title,notes])=>arrangements.map(a=>({title,notes:notes.split(" "),...a})));
 function frequency(token:string,shift:number){
@@ -13,7 +414,7 @@ function frequency(token:string,shift:number){
  const midi=(Number(m[3]||4)+1)*12+pitch[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)+shift;
  return 440*2**((midi-69)/12);
 }
-function shuffledTracks(){const ids=library.map((_,i)=>i);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}return ids;}
+function shuffledTracks(){const ids=melodies.map((_,i)=>i);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}return ids;}
 function playBackground(ctx:AudioContext,style:number,track:number){
  const start=ctx.currentTime;
  const master=ctx.createGain();master.connect(ctx.destination);
@@ -71,7 +472,7 @@ export default function Feed({books}:{books:Book[]}){
    const q=new URLSearchParams({book:b.slug,exclude:(seen.current[b.slug]??[]).slice(-80).join(",")});
    const res=await fetch("/api/reels?"+q,{cache:"no-store"});if(!res.ok)throw Error("No reel available");
    const data:Reel=await res.json();if(token!==request.current)return;
-   seen.current[b.slug]=[...(seen.current[b.slug]??[]),data.id].slice(-80);setStyle(++sequence.current%3);if(!tracks.current.length){tracks.current=shuffledTracks();if(tracks.current[tracks.current.length-1]===lastTrack.current){const a=tracks.current;[a[0],a[a.length-1]]=[a[a.length-1],a[0]];}}const chosen=tracks.current.pop()!;lastTrack.current=chosen;setTrack(chosen);setReel(data);
+   seen.current[b.slug]=[...(seen.current[b.slug]??[]),data.id].slice(-80);setStyle(++sequence.current%3);if(!tracks.current.length){tracks.current=shuffledTracks();if(tracks.current[tracks.current.length-1]===lastTrack.current){const a=tracks.current;[a[0],a[a.length-1]]=[a[a.length-1],a[0]];}}const chosen=tracks.current.pop()!;lastTrack.current=chosen;setTrack(chosen*arrangements.length+Math.floor(Math.random()*arrangements.length));setReel(data);
   }catch{if(token===request.current)setError("Unable to load a reel. Try again.");}
   finally{if(token===request.current)setLoading(false);}
  }
