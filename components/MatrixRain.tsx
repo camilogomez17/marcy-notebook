@@ -2,7 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-const GLYPHS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン";
+const TOKENS = [
+  {text:"def",color:"#569cd6"},{text:"class",color:"#569cd6"},{text:"return",color:"#c586c0"},{text:"import",color:"#c586c0"},{text:"from",color:"#c586c0"},{text:"if",color:"#c586c0"},{text:"else:",color:"#c586c0"},{text:"for",color:"#c586c0"},{text:"in",color:"#c586c0"},{text:"while",color:"#c586c0"},{text:"self",color:"#9cdcfe"},{text:"__init__",color:"#dcdcaa"},{text:"print()",color:"#dcdcaa"},{text:"range(10)",color:"#dcdcaa"},{text:"True",color:"#569cd6"},{text:"None",color:"#569cd6"},{text:'"hello"',color:"#ce9178"},{text:"42",color:"#b5cea8"},{text:"# TODO",color:"#6a9955"},{text:"[1, 2, 3]",color:"#b5cea8"},{text:"@property",color:"#dcdcaa"},{text:"list",color:"#4ec9b0"},{text:"dict",color:"#4ec9b0"},{text:"value",color:"#9cdcfe"},{text:"==",color:"#d4d4d4"}
+];
+const token = () => TOKENS[Math.floor(Math.random()*TOKENS.length)];
 
 export default function MatrixRain() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -28,25 +31,24 @@ export default function MatrixRain() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      columns = Array.from({ length: Math.ceil(width / fontSize) }, () =>
+      columns = Array.from({ length: Math.ceil(width / 112) }, () =>
         Math.random() * (height / fontSize)
       );
-      context.fillStyle = "#020704";
+      context.fillStyle = "#080808";
       context.fillRect(0, 0, width, height);
     };
 
     const draw = () => {
-      context.fillStyle = "rgba(2, 7, 4, 0.075)";
+      context.fillStyle = "rgba(8, 8, 8, 0.075)";
       context.fillRect(0, 0, width, height);
       context.font = `${fontSize}px "JetBrains Mono", monospace`;
 
       columns.forEach((position, index) => {
-        const glyph = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        const x = index * fontSize;
+        const glyph = token();
+        const x = index * 112;
         const y = position * fontSize;
-        const isHead = Math.random() > 0.975;
-        context.fillStyle = isHead ? "#d8ffe0" : "rgba(40, 220, 105, 0.72)";
-        context.fillText(glyph, x, y);
+        context.fillStyle = glyph.color;
+        context.fillText(glyph.text, x, y);
 
         if (y > height && Math.random() > 0.975) {
           columns[index] = 0;
@@ -61,14 +63,16 @@ export default function MatrixRain() {
     resize();
     if (!reducedMotion) draw();
     else {
-      context.fillStyle = "rgba(2, 7, 4, 0.92)";
+      context.fillStyle = "rgba(8, 8, 8, 0.92)";
       context.fillRect(0, 0, width, height);
       context.font = `${fontSize}px "JetBrains Mono", monospace`;
-      context.fillStyle = "rgba(40, 220, 105, 0.6)";
+      
       columns.forEach((position, index) => {
+        const glyph = token();
+        context.fillStyle = glyph.color;
         context.fillText(
-          GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
-          index * fontSize,
+          glyph.text,
+          index * 112,
           (position % Math.max(1, height / fontSize)) * fontSize
         );
       });
