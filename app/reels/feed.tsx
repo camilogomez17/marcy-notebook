@@ -1,28 +1,38 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
-
-type Reel={id:string;title:string;language:string;text:string;slug:string};
-export default function Feed({reels}:{reels:Reel[]}){
- const [order,setOrder]=useState(reels);
- const [active,setActive]=useState(0);
+type Book={title:string;slug:string};
+type Reel={id:string;title:string;heading:string;text:string;slug:string};
+export default function Feed({books}:{books:Book[]}){
+ const [category,setCategory]=useState(Math.max(0,books.findIndex(b=>b.slug==="python")));
+ const [reel,setReel]=useState<Reel|null>(null);
  const [count,setCount]=useState(0);
- const root=useRef<HTMLDivElement>(null);
- useEffect(()=>{const shuffled=[...reels];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}setOrder(shuffled);},[reels]);
- const current=order[active];
- useEffect(()=>{setCount(0);if(!current)return; if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setCount(current.text.length);return;}const timer=window.setInterval(()=>setCount(n=>Math.min(n+2,current.text.length)),28);return()=>window.clearInterval(timer);},[current]);
- function move(delta:number){const next=Math.max(0,Math.min(order.length-1,active+delta));root.current?.children[next]?.scrollIntoView({block:"start",behavior:"smooth"});}
- return <main className="relative h-[100dvh] overflow-hidden bg-black text-white">
- <header className="absolute inset-x-0 top-0 z-10 mx-auto flex max-w-lg items-center gap-3 bg-gradient-to-b from-black to-transparent p-4"><Link href="/" aria-label="Return to desktop" className="grid h-8 w-8 place-items-center rounded-full bg-red-400 text-black">×</Link><h1 className="font-semibold">Reels</h1><span className="ml-auto text-xs text-neutral-400">{order.length?active+1:0} / {order.length}</span></header>
- <div ref={root} tabIndex={0} aria-label="Learning reels" onKeyDown={e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();move(e.key==="ArrowDown"?1:-1);}}} onScroll={e=>{const el=e.currentTarget;setActive(Math.max(0,Math.min(order.length-1,Math.round(el.scrollTop/el.clientHeight))));}} className="mx-auto h-full max-w-lg snap-y snap-mandatory overflow-y-auto overscroll-contain">
- {order.map((r,i)=><article key={r.id} className="relative flex h-full snap-start snap-always flex-col justify-center border-b border-white/10 bg-neutral-950 px-7 pb-24 pt-20">
- <span className={"mb-4 text-xs font-semibold uppercase tracking-widest "+(r.language==="Python"?"text-blue-300":"text-yellow-300")}>{r.language}</span>
- <h2 className="mb-5 text-xl font-semibold">{r.title}</h2>
- <div className="min-h-32 whitespace-pre-wrap break-words font-mono text-base leading-relaxed text-neutral-200">{i===active?r.text.slice(0,count):""}{i===active&&count<r.text.length&&<span aria-hidden="true" className="text-green-400">▍</span>}</div>
- <footer className="absolute inset-x-7 bottom-8"><Link href={"/learn/"+r.slug} className="text-sm text-neutral-300 underline">Read full lesson</Link><div className="mt-4 h-0.5 bg-white/10"><div className="h-full bg-white/60" style={{width:(i===active?count/r.text.length*100:0)+"%"}}/></div></footer>
- </article>)}
- {!order.length&&<p className="p-24 text-center">No lesson excerpts available.</p>}
- </div>
- <nav aria-label="Reel navigation" className="absolute right-4 top-1/2 hidden -translate-y-1/2 flex-col gap-3 sm:flex"><button disabled={active===0} onClick={()=>move(-1)} className="rounded-full bg-white/10 p-3 disabled:opacity-30" aria-label="Previous reel">↑</button><button disabled={active>=order.length-1} onClick={()=>move(1)} className="rounded-full bg-white/10 p-3 disabled:opacity-30" aria-label="Next reel">↓</button></nav>
+ const [error,setError]=useState("");
+ const [loading,setLoading]=useState(true);
+ const seen=useRef<Record<string,string[]>>({});
+ const request=useRef(0);
+ const touch=useRef<{x:number;y:number}|null>(null);
+ const wheel=useRef(0);
+ const tabs=useRef<HTMLDivElement>(null);
+ const book=books[category];
+ async function next(index:number){
+  const b=books[index];if(!b)return;
+  const token=++request.current;setLoading(true);setError("");setCount(0);setReel(null);
+  try{
+   const q=new URLSearchParams({book:b.slug,exclude:(seen.current[b.slug]??[]).slice(-80).join(",")});
+   const res=await fetch("/api/reels?"+q,{cache:"no-store"});if(!res.ok)throw Error("No reel available");
+   const data:Reel=await res.json();if(token!==request.current)return;
+   seen.current[b.slug]=[...(seen.current[b.slug]??[]),data.id].slice(-80);setReel(data);
+  }catch{if(token===request.current)setError("Unable to load a reel. Try again.");}
+  finally{if(token===request.current)setLoading(false);}
+ }
+ useEffect(()=>{void next(category);tabs.current?.children[category]?.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});return()=>{request.current++;};},[category]);
+ useEffect(()=>{if(!reel)return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setCount(reel.text.length);return;}const t=window.setInterval(()=>setCount(n=>Math.min(n+2,reel.text.length)),28);return()=>window.clearInterval(t);},[reel]);
+ function switchBook(delta:number){setCategory(i=>Math.max(0,Math.min(books.length-1,i+delta)));}
+ return <main className="relative flex h-[100dvh] flex-col overflow-hidden bg-black text-white">
+ <header className="z-10 flex items-center gap-3 px-4 py-3"><Link href="/" aria-label="Return to desktop" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-red-400 text-black">×</Link><div ref={tabs} className="flex min-w-0 flex-1 gap-5 overflow-x-auto [scrollbar-width:none]" role="tablist">{books.map((b,i)=><button key={b.slug} role="tab" aria-selected={i===category} onClick={()=>setCategory(i)} className={"shrink-0 border-b-2 pb-2 text-sm "+(i===category?"border-white font-semibold":"border-transparent text-neutral-500")}>{b.title}</button>)}</div></header>
+ <div tabIndex={0} aria-label="Learning reel. Swipe up for another reel or sideways to change book." className="relative mx-auto flex min-h-0 w-full max-w-lg flex-1 touch-none flex-col justify-center px-7 pb-20 pt-4 outline-none" onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}} onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.max(Math.abs(dx),Math.abs(dy))<45)return;if(Math.abs(dx)>Math.abs(dy))switchBook(dx<0?1:-1);else if(!loading)void next(category);}} onWheel={e=>{if(Date.now()-wheel.current<700||Math.max(Math.abs(e.deltaX),Math.abs(e.deltaY))<15)return;wheel.current=Date.now();if(Math.abs(e.deltaX)>Math.abs(e.deltaY))switchBook(e.deltaX>0?1:-1);else if(!loading)void next(category);}} onKeyDown={e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft"||e.key==="ArrowRight")switchBook(e.key==="ArrowRight"?1:-1);else if(!loading)void next(category);}}}>
+ {loading?<p className="text-center text-sm text-neutral-400">Loading lesson…</p>:error?<button onClick={()=>void next(category)} className="text-center text-sm">{error}</button>:reel&&<><span className="mb-3 text-xs uppercase tracking-widest text-green-300">{book?.title}</span><h1 className="mb-2 text-xl font-semibold">{reel.title}</h1>{reel.heading!==reel.title&&<h2 className="mb-4 text-sm text-neutral-400">{reel.heading}</h2>}<div className="min-h-32 whitespace-pre-wrap break-words font-mono text-sm leading-relaxed sm:text-base">{reel.text.slice(0,count)}{count<reel.text.length&&<span className="text-green-400">▍</span>}</div><footer className="absolute inset-x-7 bottom-8"><Link href={"/learn/"+reel.slug} className="text-sm text-neutral-300 underline">Read full lesson</Link><div className="mt-4 h-0.5 bg-white/10"><div className="h-full bg-white/60" style={{width:count/reel.text.length*100+"%"}}/></div></footer></>}
+ </div><button disabled={loading} onClick={()=>void next(category)} aria-label="Next reel" className="absolute bottom-4 right-4 rounded-full bg-white/10 p-3 disabled:opacity-30">↓</button>
  </main>;
 }
