@@ -1,0 +1,196 @@
+.screen {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: #050505;
+  color: white;
+  font:
+    14px/1.6 "JetBrains Mono",
+    Menlo,
+    monospace;
+  padding: clamp(20px, 7vh, 84px) 5vw;
+  overflow-wrap: anywhere;
+}
+.wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  filter: grayscale(1);
+  opacity: 0.32;
+  pointer-events: none;
+}
+.shell {
+  max-width: 850px;
+  margin: auto;
+  background: rgba(0, 0, 0, 0.54);
+  padding: clamp(14px, 3vw, 36px);
+}
+.shell header,
+.prompt,
+.shell nav a {
+  display: flex;
+  align-items: center;
+  gap: 1.5ch;
+}
+.shell header {
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff35;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+.shell h1 {
+  font: inherit;
+  font-weight: 700;
+}
+.shell header span,
+.hint,
+.boot,
+.shell small {
+  color: #ccc;
+  font-size: 13px;
+}
+.shell header span {
+  text-align: right;
+}
+.hint {
+  margin: 18px 0 10px;
+}
+.hint a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.listing {
+  margin: 16px 0 8px;
+  white-space: pre-wrap;
+}
+.shell nav a {
+  min-height: 34px;
+  padding: 4px 1ch;
+  color: white;
+}
+.shell nav a:is(:hover, :focus-visible),
+.prompt button:hover {
+  background: white;
+  color: black;
+}
+.shell nav a:is(:hover, :focus-visible) small {
+  color: inherit;
+}
+.shell strong {
+  font-weight: 400;
+}
+.shell small {
+  margin-left: auto;
+  text-align: right;
+}
+.prompt {
+  margin: 14px 0;
+  min-height: 38px;
+  border-bottom: 1px solid #ffffff40;
+  gap: 1ch;
+}
+.prompt:focus-within {
+  border-color: white;
+}
+.prompt span {
+  flex: 1;
+  min-width: 4ch;
+  position: relative;
+}
+.prompt input {
+  width: 100%;
+  background: none;
+  border: none;
+  outline: none;
+  color: white;
+  font: inherit;
+  caret-color: white;
+  padding: 0;
+}
+.prompt input:placeholder-shown {
+  caret-color: transparent;
+}
+.prompt input:placeholder-shown + i {
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  background: white;
+  width: 1ch;
+  height: 1.25em;
+  pointer-events: none;
+  animation: blink 1s step-end infinite;
+}
+.prompt button {
+  cursor: pointer;
+  color: white;
+  background: transparent;
+  padding: 4px 10px;
+  font-size: 18px;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes launch {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.boot p,
+.session {
+  animation: launch 0.18s ease-out backwards;
+}
+.boot p + p {
+  animation-delay: 0.2s;
+}
+.session {
+  animation-delay: 0.4s;
+}
+@media (max-width: 600px) {
+  .screen {
+    padding: 12px 0;
+    font-size: 13px;
+  }
+  .shell header span,
+  .hint,
+  .shell small {
+    font-size: 12px;
+  }
+  .shell nav a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 1ch;
+    min-height: 44px;
+  }
+  .shell small {
+    grid-column: 2;
+    text-align: left;
+    margin: 0;
+  }
+  .prompt {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .prompt label {
+    width: 100%;
+  }
+  .prompt input {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot p,
+  .session,
+  .prompt input:placeholder-shown + i {
+    animation: none;
+  }
+  .wall {
+    display: none;
+  }
+}
