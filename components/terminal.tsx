@@ -74,13 +74,17 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
           <h1>{shelf ? "Bookshelf" : "Arch Linux"}</h1>
           <span>marcy-notebook · tty1</span>
         </header>
-        {!shelf && (
+        {shelf ? (
+          <div className={styles.boot}>
+            <p>[ OK ] Mounted /home/marcy/bookshelf</p>
+          </div>
+        ) : (
           <div className={styles.boot}>
             <p>[ OK ] Mounted /home/marcy</p>
             <p>[ OK ] Started Marcy Notebook</p>
           </div>
         )}
-        <div className={shelf ? undefined : styles.session}>
+        <div className={styles.session}>
           <div className={styles.hint}>
             {shelf ? (
               <>
@@ -91,13 +95,11 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
               "Enter a number or name, then press Enter."
             )}
           </div>
-          {shelf && form}
+          {query && form}
           <div role="status">{message}</div>
           <p className={styles.listing}>
             {prompt}{" "}
-            {query
-              ? "grep " + query + " · " + rows.length + " matches"
-              : "ls"}
+            {query ? "grep " + query + " · " + rows.length + " matches" : "ls"}
           </p>
           {rows.length === 0 && <p>No results. Try another keyword.</p>}
           <nav aria-label={shelf ? "Curriculum" : "Resources"}>
@@ -125,7 +127,7 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
               );
             })}
           </nav>
-          {!shelf && form}
+          {!query && form}
         </div>
       </section>
     </main>

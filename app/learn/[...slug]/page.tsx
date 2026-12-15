@@ -1,4 +1,5 @@
-import Link from "next/link";
+import ReaderHeader from "@/components/reader-header";
+
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import LessonMarkdown from "@/components/lesson-markdown";
@@ -34,12 +35,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
 
   return (
     <main className="reader book-reader">
-      <header className="book-page-header">
-        <div className="book-page-links">
-          <Link href="/bookshelf">← Bookshelf</Link>
-          <Link href={`/books/${book.slug}#page-${index + 1}`}>Contents</Link>
-        </div>
-      </header>
+      <ReaderHeader slug={book.slug} page={index + 1} />
       <PagedLesson
         key={lesson.slug}
         book={book.title}
@@ -61,3 +57,4 @@ async function Lesson({ params }: Pick<Props, "params">) {
     </main>
   );
 }
+

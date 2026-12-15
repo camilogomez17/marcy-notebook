@@ -1,3 +1,4 @@
+import ReaderHeader from "@/components/reader-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -26,11 +27,11 @@ function ContentsTree({ nodes }: { nodes: Node[] }) {
           {children.length ? (
             <details open>
               <summary>{page.title}</summary>
-              <Link className="section-intro" href={lessonHref(page.slug)} prefetch={false}>Read section</Link>
+              <Link className="section-intro" href={lessonHref(page.slug)} prefetch={false}>[{index + 1}] Read section</Link>
               <ContentsTree nodes={children} />
             </details>
           ) : (
-            <Link href={lessonHref(page.slug)} prefetch={false}>{page.title}</Link>
+            <Link href={lessonHref(page.slug)} prefetch={false}>[{index + 1}] {page.title}</Link>
           )}
         </li>
       ))}
@@ -59,9 +60,7 @@ async function Contents({ params }: Pick<Props, "params">) {
 
   return (
     <main className="reader book-reader">
-      <header className="book-page-header">
-        <Link href="/bookshelf">← Bookshelf</Link>
-      </header>
+      <ReaderHeader slug={book.slug} />
       <PagedLesson key={book.slug} book={book.title} totalPages={book.pages.length} next={lessonHref(book.pages[0].slug)}>
         {book.sections.length ? (
           book.sections.map(({ title, start }, index) => (
@@ -85,3 +84,4 @@ async function Contents({ params }: Pick<Props, "params">) {
     </main>
   );
 }
+

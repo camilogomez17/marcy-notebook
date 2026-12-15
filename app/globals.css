@@ -386,3 +386,54 @@ body > .bookshelf {
 body > .bookshelf > .book-row {
   width: 100%;
 }
+
+
+/* Match the terminal while preserving the reader's measured page columns. */
+body:has(.book-reader) {
+  background: #050505;
+  font: 14px/1.6 "JetBrains Mono", Menlo, monospace;
+}
+.book-reader {
+  background: rgb(0 0 0 / 54%);
+  padding-inline: clamp(14px, 3vw, 36px);
+}
+.book-reader .book-page-header {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+}
+.book-reader .book-page-links {
+  color: #ccc;
+  align-items: center;
+}
+.book-reader .book-page-links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.book-reader .book-page-links span { margin-left: auto; }
+.book-reader .book-page-header form { margin: 4px 0; }
+.book-reader .book-page-header > p { padding-block: 6px; overflow-wrap: anywhere; }
+.book-reader .page-columns :is(.markdown, .contents-article) {
+  font: 14px/1.6 "JetBrains Mono", Menlo, monospace;
+}
+.book-reader .page-columns :is(h1, h2, h3, h4) {
+  font: 700 1em/1.6 "JetBrains Mono", Menlo, monospace;
+  margin-block: .6em;
+  color: white;
+}
+.book-reader .page-columns h1::before { content: "# "; }
+.book-reader .page-columns h2::before { content: "## "; }
+.book-reader .contents-tree summary { color: #ddd; }
+.book-reader .contents-tree :is(a, summary):is(:hover, :focus-visible),
+.book-reader button:enabled:hover {
+  background: white;
+  color: black;
+}
+.book-reader button, .book-reader [role="progressbar"], .book-reader [role="progressbar"] > div {
+  border-radius: 0;
+}
+.book-reader .book-folio { font-size: 12px; }
+@media (max-width: 600px) {
+  .book-reader .book-page-header { font-size: 12px; }
+  .book-reader .book-page-links { gap: .5rem; }
+}
