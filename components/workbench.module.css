@@ -1,0 +1,263 @@
+.frame {
+  position: relative;
+  isolation: isolate;
+  background: #080a0e;
+  padding: clamp(12px, 4vh, 44px) 4vw;
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+  color: #d4d4d4;
+}
+.window {
+  display: grid;
+  grid-template: 32px 1fr 23px / 234px minmax(0, 1fr);
+  height: calc(100dvh - 2 * clamp(12px, 4vh, 44px));
+  max-width: 1440px;
+  margin: auto;
+  background: #1e1e1e;
+  border: 1px solid #414141;
+  overflow: hidden;
+}
+.window header,
+.window footer {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 13px;
+  font-size: 12px;
+  background: #181818;
+  border-bottom: 1px solid #333;
+}
+.window footer {
+  background: #075e96;
+  color: white;
+}
+.window a {
+  color: inherit;
+}
+.window a:focus-visible {
+  outline: 1px solid #75beff;
+  outline-offset: -1px;
+}
+.window aside {
+  min-height: 0;
+  overflow: auto;
+  background: #181818;
+  border-right: 1px solid #343434;
+}
+.window h2,
+.window summary {
+  font: 600 11px/30px system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0 12px;
+}
+.window aside h2 {
+  font-weight: 400;
+  line-height: 40px;
+}
+.window summary {
+  cursor: pointer;
+  background: #242424;
+}
+.window aside a {
+  display: block;
+  padding: 3px 12px 3px 36px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.window aside a:nth-of-type(n + 3) {
+  padding-left: 51px;
+  color: #bbb;
+}
+.window aside a:nth-of-type(n + 3)::before,
+.shelf li span::before {
+  content: "›";
+  margin-right: 8px;
+  color: #75beff;
+}
+.window aside a:hover,
+.shelf li a:hover {
+  background: #2b3036;
+}
+.window aside a[aria-current] {
+  background: #193b53;
+}
+.pane {
+  min-height: 0;
+  overflow: auto;
+}
+.pane nav {
+  display: flex;
+  background: #181818;
+}
+.pane nav a {
+  padding: 7px 16px;
+  border-right: 1px solid #343434;
+  border-top: 1px solid transparent;
+}
+.pane nav a[aria-current] {
+  border-top-color: #3794ff;
+  background: #1e1e1e;
+  color: white;
+}
+.pane nav b {
+  margin-right: 8px;
+  color: #75beff;
+}
+.pane nav a + a b {
+  color: #e5c07b;
+}
+.pane h1 {
+  font: 12px/26px system-ui;
+  padding: 0 16px;
+  color: #bbb;
+  box-shadow: 0 3px 4px #0003;
+}
+.pane h1 span {
+  margin: 0 6px;
+}
+.code {
+  padding: 12px 0;
+  counter-reset: line;
+  font:
+    13px/22px Menlo,
+    Consolas,
+    monospace;
+}
+.code code {
+  display: block;
+  white-space: pre;
+  font: inherit;
+  counter-increment: line;
+}
+.code code::before {
+  content: counter(line);
+  display: inline-block;
+  width: 5ch;
+  text-align: right;
+  color: #919191;
+  margin-right: 3ch;
+}
+.code code:hover,
+.code code:focus-within {
+  background: #282828;
+}
+.code span {
+  color: #9cdcfe;
+}
+.code b {
+  color: #ffd700;
+  font-weight: 400;
+}
+.code i {
+  color: #86b875;
+  font-style: normal;
+}
+.code a {
+  display: inline-block;
+  color: #ce9178;
+  text-decoration: underline;
+  text-decoration-color: #88604e;
+  text-underline-offset: 3px;
+}
+.code a:hover {
+  color: white;
+}
+.code code:last-child::after {
+  content: "";
+  border-right: 2px solid #ddd;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .code:not(:focus-within) code {
+    animation: type 150ms steps(16) backwards;
+  }
+  .code code:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .code code:last-child {
+    animation-delay: 1050ms;
+  }
+}
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 max(0px, 100% - 26ch) 0 0);
+  }
+}
+.shelf {
+  padding: 20px;
+  max-width: 880px;
+}
+.shelf form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.shelf input {
+  min-width: 0;
+  flex: 1;
+  background: #303030;
+  border: 1px solid #505050;
+  padding: 5px 8px;
+}
+.shelf button {
+  background: #0e639c;
+  color: white;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.shelf button:hover {
+  background: #1177bb;
+}
+.shelf h2 {
+  background: #252526;
+}
+.shelf li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #353535;
+}
+.shelf small {
+  color: #ababab;
+  text-align: right;
+  font-size: 12px;
+}
+@media (max-width: 720px) {
+  .frame {
+    padding: 0;
+  }
+  .window {
+    height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .window aside {
+    display: none;
+  }
+  .shelf {
+    padding: 12px;
+  }
+  .shelf li a {
+    display: grid;
+    gap: 2px;
+  }
+  .shelf small {
+    text-align: left;
+    padding-left: 13px;
+  }
+  .code {
+    line-height: 34px;
+  }
+  .code code::before {
+    width: 3ch;
+    margin-right: 2ch;
+  }
+}
