@@ -1,27 +1,108 @@
-"use client";
 import Link from "next/link";
-import {useEffect,useRef,useState} from "react";
 import MatrixRain from "@/components/MatrixRain";
+import { sections } from "@/lib/sections";
 
-import {sections} from "@/lib/sections";
-function AppIcon({slug}:{slug:string}){
-return <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/25 shadow-lg sm:h-16 sm:w-16" style={{background:slug==="bookshelf"?"#dbeafe":slug==="videos"?"#fee2e2":slug==="quizzes"?"#dcfce7":"#f3e8ff",color:slug==="bookshelf"?"#1e3a8a":slug==="videos"?"#991b1b":slug==="quizzes"?"#166534":"#6b21a8"}}><svg viewBox="0 0 48 48" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" aria-hidden="true">{slug==="bookshelf"?<><rect x="8" y="8" width="9" height="32" rx="1"/><rect x="19" y="5" width="9" height="35" rx="1"/><path d="m31 10 7-2 7 30-7 2z"/></>:slug==="videos"?<><rect x="4" y="10" width="40" height="28" rx="4"/><circle cx="15" cy="21" r="5"/><circle cx="33" cy="21" r="5"/><path d="M14 33h20"/></>:slug==="quizzes"?<><rect x="10" y="6" width="28" height="36" rx="3"/><path d="m16 23 5 5 11-13M17 34h14"/></>:<><rect x="13" y="4" width="22" height="40" rx="5"/><path d="m21 16 10 8-10 8z" fill="currentColor"/></>}</svg></span>
+const study = sections.map(({ slug, title }) => ({
+  name: slug === "videos" ? "Tapes" : title,
+  href: "/" + slug,
+}));
+
+const tools = [
+  { name: "GitHub", href: "https://github.com/repos?q=owner%3A%40me" },
+  { name: "Marcy LMS", href: "https://mls-lms.vercel.app/dashboard" },
+  { name: "GitBook", href: "https://marcylabschool.gitbook.io/swe" },
+  { name: "Calendar", href: "https://calendar.google.com/calendar/u/0/r" },
+];
+
+function group(variable: string, items: typeof study) {
+  return [
+    { text: variable + " = [", content: <><span style={{color:"#9cdcfe"}}>{variable}</span> = [</> },
+    ...items.map(({ name, href }) => ({
+      text: `    "${name}",`,
+      content: <>
+        {"    "}
+        {href.startsWith("/") ? (
+          <Link href={href}>&quot;{name}&quot;</Link>
+        ) : (
+          <a href={href} target="_blank" rel="noopener noreferrer">&quot;{name}&quot;</a>
+        )}
+        ,
+      </>,
+    })),
+    { text: "]", content: "]" },
+  ];
 }
-const resources=[{"name":"VS Code","url":"https://code.visualstudio.com/docs","symbol":"VS","color":"bg-blue-600 text-white"},{"name":"Git","url":"https://git-scm.com/docs","symbol":"Git","color":"bg-orange-600 text-white"},{"name":"GitHub Docs","url":"https://docs.github.com/","symbol":"GH","color":"bg-neutral-800 text-white"},{"name":"Python Docs","url":"https://docs.python.org/3/","symbol":"Py","color":"bg-blue-700 text-yellow-300"},{"name":"pytest","url":"https://docs.pytest.org/en/stable/","symbol":"test","color":"bg-sky-100 text-sky-900"},{"name":"JavaScript","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript","symbol":"JS","color":"bg-yellow-300 text-black"},{"name":"Node.js","url":"https://nodejs.org/docs/latest/api/","symbol":"Node","color":"bg-green-100 text-green-900"},{"name":"npm","url":"https://docs.npmjs.com/","symbol":"npm","color":"bg-red-600 text-white"},{"name":"Jest","url":"https://jestjs.io/docs/getting-started","symbol":"Jest","color":"bg-red-100 text-red-900"},{"name":"HTML","url":"https://developer.mozilla.org/en-US/docs/Web/HTML","symbol":"HTML","color":"bg-orange-100 text-orange-800"},{"name":"CSS","url":"https://developer.mozilla.org/en-US/docs/Web/CSS","symbol":"CSS","color":"bg-blue-100 text-blue-800"},{"name":"Vite","url":"https://vite.dev/guide/","symbol":"Vite","color":"bg-purple-100 text-purple-900"},{"name":"Express","url":"https://expressjs.com/","symbol":"Ex","color":"bg-neutral-200 text-black"},{"name":"Postman","url":"https://learning.postman.com/docs/","symbol":"API","color":"bg-orange-100 text-orange-900"},{"name":"PostgreSQL","url":"https://www.postgresql.org/docs/","symbol":"SQL","color":"bg-blue-100 text-blue-900"},{"name":"React","url":"https://react.dev/reference/react","symbol":"React","color":"bg-cyan-100 text-cyan-900"},{"name":"Next.js","url":"https://nextjs.org/docs","symbol":"N","color":"bg-black text-white"},{"name":"Vercel","url":"https://vercel.com/dashboard","symbol":"▲","color":"bg-black text-white"},{"name":"Vercel Docs","url":"https://vercel.com/docs","symbol":"▲","color":"bg-neutral-800 text-white"}];
-const apps=[...sections.map(s=>({name:s.slug==="videos"?"Tapes":s.title,url:"/"+s.slug,slug:s.slug,symbol:"",color:""})),...resources.map(a=>({...a,slug:""}))];
-export default function Home(){
-const area=useRef<HTMLElement>(null);
-const [layout,setLayout]=useState({columns:4,rows:3});
-const [page,setPage]=useState(0);
-useEffect(()=>{const el=area.current;if(!el)return;const resize=()=>{const columns=el.clientWidth<640?4:Math.max(1,Math.floor((el.clientWidth-64)/128));const rows=Math.max(1,Math.floor((el.clientHeight-(el.clientWidth<640?16:48))/(el.clientWidth<640?100:124)));setLayout(old=>old.columns===columns&&old.rows===rows?old:{columns,rows});};const observer=new ResizeObserver(resize);observer.observe(el);resize();return()=>observer.disconnect();},[]);
-const capacity=layout.columns*layout.rows;
-const pages=Array.from({length:Math.ceil(apps.length/capacity)},(_,i)=>apps.slice(i*capacity,(i+1)*capacity));
-useEffect(()=>{area.current?.scrollTo({left:0});setPage(0);},[capacity]);
-return <main className="marcy-desktop relative isolate flex h-[100dvh] flex-col overflow-hidden bg-neutral-950 text-white"><MatrixRain/>
-<nav ref={area} aria-label="Desktop application pages" onScroll={e=>{const el=e.currentTarget;setPage(Math.round(el.scrollLeft/Math.max(1,el.clientWidth)));}} className="flex min-h-0 w-full flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-{pages.map((items,i)=><div key={i} className="grid h-full w-full shrink-0 snap-start snap-always content-start items-start gap-0 px-2 pt-2 sm:px-8 sm:pt-6 [--app-row-height:100px] sm:[--app-row-height:124px]" style={{gridTemplateColumns:`repeat(${layout.columns},minmax(0,1fr))`,gridAutoRows:"var(--app-row-height)"}}>{items.map(a=>{const inner=<>{a.slug?<AppIcon slug={a.slug}/>:<span className={"grid h-14 w-14 place-items-center rounded-2xl border border-white/25 text-sm font-bold shadow-lg sm:h-16 sm:w-16 "+a.color}>{a.symbol}</span>}<span className="h-7 w-full text-center text-xs leading-tight sm:text-[13px]">{a.name}</span></>;const style="flex min-w-0 flex-col items-center gap-1 rounded-lg p-1 hover:bg-white/10 sm:w-full sm:max-w-28 sm:justify-self-center sm:gap-2 sm:p-2";return a.slug?<Link key={a.url} href={a.url} className={style}>{inner}</Link>:<a key={a.url} href={a.url} target="_blank" rel="noopener noreferrer" className={style}>{inner}</a>;})}</div>)}
-</nav>
-{pages.length>1&&<div className="flex shrink-0 justify-center gap-2 py-3" aria-label="Home screen pages">{pages.map((_,i)=><button key={i} aria-label={"Page "+(i+1)} aria-current={page===i?"page":undefined} onClick={()=>area.current?.scrollTo({left:i*(area.current?.clientWidth??0),behavior:"smooth"})} className={"h-2 w-2 rounded-full "+(page===i?"bg-white":"bg-white/35")}/>)}</div>}
-<nav aria-label="Resource dock" className="mx-auto mb-5 mt-auto shrink-0 grid w-[calc(100%-16px)] max-w-xs grid-cols-4 items-start gap-1 sm:w-auto sm:max-w-none rounded-3xl border border-white/20 bg-white/10 p-2 sm:p-3 shadow-2xl backdrop-blur-xl sm:gap-4">{[{name:"GitHub",url:"https://github.com/repos?q=owner%3A%40me",symbol:"GH",color:"bg-neutral-900 text-white"},{name:"Marcy LMS",url:"https://mls-lms.vercel.app/dashboard",symbol:"MLS",color:"bg-neutral-800 text-white"},{name:"GitBook",url:"https://marcylabschool.gitbook.io/swe",symbol:"▤",color:"bg-blue-100 text-blue-900"},{name:"Calendar",url:"https://calendar.google.com/calendar/u/0/r",symbol:"31",color:"bg-white text-blue-600"}].map(a=><a key={a.url} href={a.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 flex-col items-center gap-1 text-center text-[9px] leading-tight sm:text-[10px] transition-transform hover:-translate-y-2 focus-visible:-translate-y-2"><span className={"grid aspect-square w-full max-w-10 shrink-0 place-items-center rounded-xl sm:rounded-2xl border border-white/25 text-xl font-bold shadow-lg sm:h-16 sm:w-16 sm:max-w-none "+a.color}>{a.symbol}</span><span className="flex h-6 w-full items-start justify-center text-center break-words sm:h-auto sm:whitespace-nowrap">{a.name}</span></a>)}</nav>
-</main>
+
+const lines = [
+  ...group("notebook", study),
+  { text: "", content: null },
+  ...group("resources", tools),
+];
+
+const timedLines = lines.map((line, index) => ({
+  ...line,
+  start: lines.slice(0, index).reduce((ms, prev) => ms + prev.text.length * 12, 0),
+}));
+
+export default function Home() {
+  return (
+    <main className="relative isolate grid min-h-dvh place-items-center bg-black p-3 font-mono">
+      <MatrixRain />
+      <nav aria-label="Marcy Notebook" className="editor">
+        <h1><span>main.py</span></h1>
+        {timedLines.map(({ text, content, start }, index) => {
+          return (
+            <div className="line" key={index}>
+              <span aria-hidden="true">{index + 1}</span>
+              <code style={text ? {
+                animation: `typeLine ${text.length * 12}ms steps(${text.length}) ${start}ms backwards`,
+              } : undefined}>{content}</code>
+            </div>
+          );
+        })}
+      </nav>
+      <style>{`
+        .editor {
+          width: min(100%, 36rem);
+          background: #11151b;
+          border: 1px solid #343b46;
+          color: #e0e6ee;
+          font-size: clamp(15px, 2vw, 18px);
+          padding-bottom: 1em;
+        }
+        .editor h1 { background: #090c10; margin-bottom: 1em; }
+        .editor h1 span {
+          display: inline-block;
+          border-top: 2px solid #78bfff;
+          background: #11151b;
+          padding: .6em 1.6em;
+          font-size: .85em;
+        }
+        .editor .line { display: flex; align-items: center; line-height: clamp(36px, 5.7dvh, 46px); }
+        .editor .line:has(a):is(:hover, :focus-within) { background: #1d2733; }
+        .editor .line > span {
+          color: #8895a7;
+          width: 4ch;
+          margin-right: 2ch;
+          padding-right: 1ch;
+          border-right: 1px solid #29313c;
+          text-align: right;
+          user-select: none;
+        }
+        .editor code { font: inherit; white-space: pre; }
+        .editor a { display: inline-block; color: #eab18e; text-decoration: underline; text-underline-offset: .3em; text-decoration-color: #966c56; }
+        .editor a:is(:hover, :focus-visible) { color: white; text-decoration-color: currentColor; }
+        .editor .line:last-child code::after { content: ""; border-right: 2px solid #78bfff; }
+        @keyframes typeLine {
+          from { clip-path: inset(0 100% 0 0); }
+          to { clip-path: inset(0); }
+        }
+        .editor:focus-within code { animation: none !important; }
+        @media (prefers-reduced-motion: reduce) {
+          .editor code { animation: none !important; }
+          main:has(.editor) canvas { display: none; }
+        }
+      `}</style>
+    </main>
+  );
 }
