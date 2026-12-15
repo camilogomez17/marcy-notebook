@@ -33,7 +33,8 @@ for (const line of index.split("\n")) {
   const entry = line.match(/^\s*- \[(.+)\]\((\S+)\)\s*$/);
   if (!entry || !track) continue;
 
-  const [, title, link] = entry;
+  const [, originalTitle, link] = entry;
+  const title = originalTitle.replace(/^(?:mod(?:ule)?\s+\d+\s*[-:–—]|\d+(?:\.\d+)*\.?)\s+/i, "") || originalTitle;
   if (!link.endsWith(".md")) continue;
   const sourceUrl = link.startsWith(source) ? link : undefined;
   const slug = link.slice(sourceUrl ? source.length : 0, -3);
@@ -57,3 +58,4 @@ export function readLesson(lesson: Topic) {
     return null;
   }
 }
+

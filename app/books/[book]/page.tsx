@@ -1,4 +1,3 @@
-import ReaderHeader from "@/components/reader-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -60,8 +59,7 @@ async function Contents({ params }: Pick<Props, "params">) {
 
   return (
     <main className="reader book-reader">
-      <ReaderHeader slug={book.slug} />
-      <PagedLesson key={book.slug} book={book.title} totalPages={book.pages.length} next={lessonHref(book.pages[0].slug)}>
+      <PagedLesson slug={book.slug} key={book.slug} book={book.title} totalPages={book.pages.length} next={lessonHref(book.pages[0].slug)}>
         {book.sections.length ? (
           book.sections.map(({ title, start }, index) => (
             <article className="contents-article contents-part" key={title}>

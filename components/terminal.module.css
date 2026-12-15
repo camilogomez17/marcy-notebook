@@ -68,8 +68,7 @@
   padding: 4px 1ch;
   color: white;
 }
-.shell nav a:is(:hover, :focus-visible),
-.prompt button:hover {
+.shell nav a:is(:hover, :focus-visible) {
   background: white;
   color: black;
 }
@@ -120,13 +119,7 @@
   pointer-events: none;
   animation: blink 1s step-end infinite;
 }
-.prompt button {
-  cursor: pointer;
-  color: white;
-  background: transparent;
-  padding: 4px 10px;
-  font-size: 18px;
-}
+
 @keyframes blink {
   50% {
     opacity: 0;
@@ -192,5 +185,39 @@
   }
   .wall {
     display: none;
+  }
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(10px, 3vh, 32px);
+}
+.shell,
+.session {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.shell {
+  width: 100%;
+  margin: 0 auto;
+  padding-bottom: 0;
+}
+.session .prompt {
+  position: sticky;
+  bottom: 0;
+  margin: auto 0 0;
+  padding-block: 8px;
+  background: #030303;
+}
+@media (max-width: 600px) {
+  .session .prompt {
+    flex-wrap: nowrap;
+    gap: 1ch;
+  }
+  .session .prompt label {
+    width: auto;
+    font-size: 12px;
   }
 }

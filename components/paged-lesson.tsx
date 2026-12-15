@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import ReaderPrompt from "./reader-prompt";
 import { useRouter } from "next/navigation";
 
 function spreadGeometry(pane: HTMLDivElement, columns: HTMLDivElement, end: HTMLSpanElement) {
@@ -14,6 +15,7 @@ function spreadGeometry(pane: HTMLDivElement, columns: HTMLDivElement, end: HTML
 }
 
 export default function PagedLesson({
+  slug,
   book,
   page,
   totalPages,
@@ -21,6 +23,7 @@ export default function PagedLesson({
   next,
   children,
 }: {
+  slug: string;
   book: string;
   page?: number;
   totalPages: number;
@@ -163,9 +166,13 @@ export default function PagedLesson({
     setSpeaking(false);
   }, [speechKey]);
   useEffect(() => {
-    try { setSpeaking(sessionStorage.getItem(speechKey) === "1"); } catch {}
+    const restore = requestAnimationFrame(() => {
+      try { setSpeaking(sessionStorage.getItem(speechKey) === "1"); } catch {}
+    });
+    const run = speechRun;
     return () => {
-      speechRun.current++;
+      cancelAnimationFrame(restore);
+      run.current++;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       lastSpread.current = "";
     };
@@ -243,9 +250,12 @@ export default function PagedLesson({
   const [coverage, setCoverage] = useState<Coverage>({});
   const [loadedKey, setLoadedKey] = useState("");
   useEffect(() => {
-    try { setCoverage(JSON.parse(localStorage.getItem(storageKey) || "{}")); }
-    catch { setCoverage({}); }
-    setLoadedKey(storageKey);
+    const restore = requestAnimationFrame(() => {
+      try { setCoverage(JSON.parse(localStorage.getItem(storageKey) || "{}")); }
+      catch { setCoverage({}); }
+      setLoadedKey(storageKey);
+    });
+    return () => cancelAnimationFrame(restore);
   }, [storageKey]);
 
   useEffect(() => {
@@ -286,15 +296,18 @@ export default function PagedLesson({
 
   return (
     <>
-      <div className="flex shrink-0 justify-end pb-1">
-        <button type="button" onClick={toggleSpeech} aria-pressed={speaking} aria-label={speaking ? "Stop reading aloud" : "Read aloud"} title={speaking ? "Stop reading aloud" : "Read aloud"} className="grid h-9 w-9 place-items-center rounded-lg border border-current/20 hover:bg-neutral-500/15 focus-visible:outline focus-visible:outline-2">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M11 5 6 9H3v6h3l5 4z"/>
-            {speaking ? <path d="m16 9 6 6m0-6-6 6"/> : <><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></>}
-          </svg>
-        </button>
-      </div>
-      <div ref={viewport} className="page-viewport">
+      <div ref={viewport} className="page-viewport"
+        onClick={(event) => {
+          if (event.defaultPrevented || event.detail !== 1 || event.button !== 0) return;
+          if (!window.matchMedia("(pointer: coarse), (max-width: 720px)").matches) return;
+          if (window.getSelection()?.type === "Range") return;
+          if (event.target instanceof Element && event.target.closest(
+            "a, button, summary, input, textarea, select, label, [contenteditable], [role=button], audio, video"
+          )) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          turn(event.clientX < bounds.left + bounds.width / 2 ? -1 : 1);
+        }}
+      >
         <div ref={columnsRef} className="page-columns">
           {blank > 0 && <div className="opening-blank" aria-hidden="true" />}
           {children}
@@ -302,21 +315,15 @@ export default function PagedLesson({
         </div>
         <span ref={spacerRef} className="spread-spacer" aria-hidden="true" />
       </div>
-      <div className="flex shrink-0 items-center gap-3 py-2 text-xs tabular-nums">
+      <div className="flex shrink-0 items-center gap-3 py-1 text-xs tabular-nums">
+        <span role="status">{page === undefined ? "Contents " : "Page "}{numbers}</span>
         <div role="progressbar" aria-label={book + " cumulative reading progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-800">
           <div className="h-full rounded-full bg-white transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${progress}%` }} />
         </div>
         <span aria-hidden="true" className="min-w-[4ch] text-right">{progress}%</span>
       </div>
-      <nav className="page-controls" aria-label="Page turns">
-        <button type="button" onClick={() => turn(-1)} aria-label="Previous page" aria-keyshortcuts="ArrowLeft" disabled={position.index === 0 && !previous}>
-          ← <span>Previous</span>
-        </button>
-        <span className="book-folio" role="status">{book} · {page === undefined ? "Contents " : ""}{numbers}</span>
-        <button type="button" onClick={() => turn(1)} aria-label="Next page" aria-keyshortcuts="ArrowRight" disabled={position.index === position.count - 1 && !next}>
-          <span>Next</span> →
-        </button>
-      </nav>
+      <ReaderPrompt slug={slug} page={page} turn={turn} speaking={speaking} toggleSpeech={toggleSpeech} />
     </>
   );
 }
+

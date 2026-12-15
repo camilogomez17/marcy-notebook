@@ -1,4 +1,3 @@
-import ReaderHeader from "@/components/reader-header";
 
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -35,8 +34,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
 
   return (
     <main className="reader book-reader">
-      <ReaderHeader slug={book.slug} page={index + 1} />
-      <PagedLesson
+      <PagedLesson slug={book.slug}
         key={lesson.slug}
         book={book.title}
         page={index + 1}

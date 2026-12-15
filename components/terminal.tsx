@@ -57,11 +57,11 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
           autoCapitalize="none"
           spellCheck={false}
           placeholder=" "
-          autoFocus
+          enterKeyHint="go"
+          autoFocus={!query}
         />
         <i aria-hidden="true" />
       </span>
-      <button aria-label="Run command">↵</button>
     </form>
   );
   return (
@@ -95,7 +95,6 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
               "Enter a number or name, then press Enter."
             )}
           </div>
-          {query && form}
           <div role="status">{message}</div>
           <p className={styles.listing}>
             {prompt}{" "}
@@ -127,7 +126,7 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
               );
             })}
           </nav>
-          {!query && form}
+          {form}
         </div>
       </section>
     </main>

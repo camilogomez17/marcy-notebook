@@ -289,32 +289,6 @@ body:has(.book-reader) .site-header { flex: none; }
 .page-columns .markdown table { display: table; width: 100%; table-layout: fixed; }
 .page-columns .markdown th,
 .page-columns .markdown td { overflow-wrap: anywhere; }
-.page-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  flex: none;
-  padding-top: .6rem;
-  border-top: 1px solid var(--border);
-  font-variant-numeric: tabular-nums;
-}
-.page-controls button {
-  min-height: 2.5rem;
-  padding-inline: .65rem;
-  border: 1px solid var(--border);
-  border-radius: .4rem;
-  cursor: pointer;
-}
-.page-controls button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.page-controls button:disabled { visibility: hidden; }
-
-.book-folio { text-align: center; font-size: clamp(.75rem, 2.5vw, 1rem); }
-
-@media (max-width: 30rem) {
-  .page-controls button span { display: none; }
-}
-
 /* Keep setup titles centered and allow wrapping on narrow covers. */
 .setup-cover {
   flex-direction: column;
@@ -397,22 +371,13 @@ body:has(.book-reader) {
   background: rgb(0 0 0 / 54%);
   padding-inline: clamp(14px, 3vw, 36px);
 }
-.book-reader .book-page-header {
-  display: block;
-  margin: 0;
-  font-size: 13px;
-}
-.book-reader .book-page-links {
-  color: #ccc;
-  align-items: center;
-}
-.book-reader .book-page-links a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.book-reader .book-page-links span { margin-left: auto; }
-.book-reader .book-page-header form { margin: 4px 0; }
-.book-reader .book-page-header > p { padding-block: 6px; overflow-wrap: anywhere; }
+.reader-prompt { flex:none; font-size:12px; }
+.reader-prompt .book-page-links { gap:1.2ch; color:#ccc; }
+.reader-prompt .book-page-links a { text-decoration:underline; text-underline-offset:3px; }
+.reader-prompt .book-page-links :last-child { margin-left:auto; }
+.book-reader .reader-prompt form { margin:0; min-height:32px; flex-wrap:nowrap; gap:1ch; }
+.book-reader .reader-prompt label { width:auto; }
+.book-reader .page-viewport { touch-action:manipulation; }
 .book-reader .page-columns :is(.markdown, .contents-article) {
   font: 14px/1.6 "JetBrains Mono", Menlo, monospace;
 }
@@ -431,9 +396,4 @@ body:has(.book-reader) {
 }
 .book-reader button, .book-reader [role="progressbar"], .book-reader [role="progressbar"] > div {
   border-radius: 0;
-}
-.book-reader .book-folio { font-size: 12px; }
-@media (max-width: 600px) {
-  .book-reader .book-page-header { font-size: 12px; }
-  .book-reader .book-page-links { gap: .5rem; }
 }
