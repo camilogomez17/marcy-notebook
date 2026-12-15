@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useNotebookRouter } from "./navigation";
 import { useState, type FormEvent } from "react";
 import MatrixRain from "./MatrixRain";
 import styles from "./terminal.module.css";
@@ -21,7 +21,7 @@ export default function ReaderPrompt({
   toggleSpeech,
   speaking,
 }: Props) {
-  const router = useRouter();
+  const router = useNotebookRouter();
   const [message, setMessage] = useState("");
   const parent = page ? `/books/${slug}#page-${page}` : "/bookshelf";
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -60,9 +60,13 @@ export default function ReaderPrompt({
       </div>
       <footer className="reader-prompt">
         <div className="book-page-links">
-          <Link href="/bookshelf">~/bookshelf</Link>
+          <Link prefetch={false} href="/bookshelf">
+            ~/bookshelf
+          </Link>
           {page ? (
-            <Link href={parent}>Contents</Link>
+            <Link prefetch={false} href={parent}>
+              Contents
+            </Link>
           ) : (
             <span>Open by number</span>
           )}

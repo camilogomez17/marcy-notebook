@@ -1,7 +1,9 @@
 "use client";
 
+import { useContext } from "react";
+import { Navigation } from "./navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useNotebookRouter } from "./navigation";
 import { useState, type FormEvent } from "react";
 import { resolveCommand, type Entry } from "@/lib/command";
 import MatrixRain from "./MatrixRain";
@@ -10,7 +12,8 @@ import styles from "./terminal.module.css";
 type Props = { rows: Entry[]; shelf?: boolean; query?: string };
 
 export default function Terminal({ rows, shelf = false, query = "" }: Props) {
-  const router = useRouter();
+  const { status } = useContext(Navigation);
+  const router = useNotebookRouter();
   const [message, setMessage] = useState("");
   const prompt = shelf ? "[marcy@arch bookshelf]$" : "[marcy@arch ~]$";
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -82,14 +85,23 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
           <div className={styles.boot}>
             <p>[ OK ] Mounted /home/marcy</p>
             <p>[ OK ] Started Marcy Notebook</p>
+            {status.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
           </div>
         )}
         <div className={styles.session}>
           <div className={styles.hint}>
             {shelf ? (
               <>
-                <Link href="/">cd ..</Link>　<Link href="/bookshelf">ls</Link>　
-                Type a number or search lessons
+                <Link prefetch={false} href="/">
+                  cd ..
+                </Link>
+                　
+                <Link prefetch={false} href="/bookshelf">
+                  ls
+                </Link>
+                　 Type a number or search lessons
               </>
             ) : (
               "Enter a number or name, then press Enter."
@@ -111,7 +123,7 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
                 </>
               );
               return href.startsWith("/") ? (
-                <Link key={href} href={href} prefetch={href === "/bookshelf"}>
+                <Link key={href} href={href} prefetch={false}>
                   {content}
                 </Link>
               ) : (

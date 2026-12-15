@@ -1,3 +1,5 @@
+import Notebook from "@/components/notebook";
+import { version } from "@/lib/bundle";
 import type { Metadata } from "next";
 import "highlight.js/styles/github-dark.css";
 import "./globals.css";
@@ -13,8 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>
-        
-        {children}
+        <Notebook version={version}>{children}</Notebook>
       </body>
     </html>
   );

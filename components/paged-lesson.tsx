@@ -2,7 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import ReaderPrompt from "./reader-prompt";
-import { useRouter } from "next/navigation";
+import { useNotebookRouter } from "./navigation";
 
 function spreadGeometry(pane: HTMLDivElement, columns: HTMLDivElement, end: HTMLSpanElement) {
   const style = getComputedStyle(columns);
@@ -31,7 +31,7 @@ export default function PagedLesson({
   next?: string;
   children: ReactNode;
 }) {
-  const router = useRouter();
+  const router = useNotebookRouter();
   const viewport = useRef<HTMLDivElement>(null);
   const columnsRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLSpanElement>(null);
@@ -135,8 +135,7 @@ export default function PagedLesson({
     const href = direction === -1 ? previous : next;
     if (href) {
       const target = direction === -1 ? href + "#last-screen" : href;
-      if (!navigator.onLine) window.location.assign(target);
-      else router.push(target);
+      router.push(target);
     }
   }, [geometry, measure, next, previous, router]);
 
