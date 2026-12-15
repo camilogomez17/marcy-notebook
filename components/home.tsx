@@ -6,6 +6,7 @@ const resources = [
   { title: "Marcy LMS", href: "https://mls-lms.vercel.app/dashboard" },
   { title: "GitBook", href: "https://marcylabschool.gitbook.io/swe" },
   { title: "Calendar", href: "https://calendar.google.com/calendar/u/0/r" },
+  { title: "Gmail", href: "https://mail.google.com/" },
 ];
 
 export default function Home() {
