@@ -3,6 +3,7 @@ import Terminal from "@/components/terminal";
 const resources = [
   { title: "Bookshelf", href: "/bookshelf" },
   { title: "GitHub", href: "https://github.com/repos?q=owner%3A%40me" },
+  { title: "Vercel", href: "https://vercel.com/dashboard" },
   { title: "Marcy LMS", href: "https://mls-lms.vercel.app/dashboard" },
   { title: "GitBook", href: "https://marcylabschool.gitbook.io/swe" },
   { title: "Calendar", href: "https://calendar.google.com/calendar/u/0/r" },
