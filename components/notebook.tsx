@@ -8,10 +8,14 @@ import Home from "./home";
 import Terminal from "./terminal";
 import BookContents from "./book-contents";
 import BookLesson from "./book-lesson";
+import PythonGame from "./python-game";
+import StudyFeed from "./study-feed";
 
 function screen(data: Bundle, url: URL) {
   const path = url.pathname;
   if (path === "/") return <Home />;
+  if (path === "/game") return <PythonGame />;
+  if (path === "/reels") return <StudyFeed />;
   if (path === "/bookshelf") {
     const query = url.searchParams.get("q")?.trim() ?? "";
     return (
@@ -122,7 +126,7 @@ export default function Notebook({
     if (open(anchor.href)) event.preventDefault();
   }
   return (
-    <Navigation.Provider value={{ open, status }}>
+    <Navigation.Provider value={{ open, status, data }}>
       <div style={{ display: "contents" }} onClickCapture={intercept}>
         {view ?? children}
       </div>

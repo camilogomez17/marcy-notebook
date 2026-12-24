@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { Navigation } from "./navigation";
 import Link from "next/link";
 import { useNotebookRouter } from "./navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { resolveCommand, type Entry } from "@/lib/command";
 import MatrixRain from "./MatrixRain";
 import styles from "./terminal.module.css";
@@ -15,6 +15,10 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
   const { status } = useContext(Navigation);
   const router = useNotebookRouter();
   const [message, setMessage] = useState("");
+  const commandInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!query && window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 721px)").matches) commandInput.current?.focus();
+  }, [query]);
   const prompt = shelf ? "[marcy@arch bookshelf]$" : "[marcy@arch ~]$";
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +65,7 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
           spellCheck={false}
           placeholder=" "
           enterKeyHint="go"
-          autoFocus={!query}
+          ref={commandInput}
         />
         <i aria-hidden="true" />
       </span>

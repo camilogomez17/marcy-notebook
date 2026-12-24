@@ -1,3 +1,19 @@
+# Marcy Notebook
+
+Mobile-first study modes for the Marcy Lab School curriculum:
+
+- **Python Path (`/game`)** — swipe a challenge card left or right, or choose an answer button. Each answer has feedback and a linked curriculum lesson; XP, accuracy, streak and progress are saved in the browser.
+- **Study Reels (`/reels`)** — select a book and lesson, then swipe up at the bottom of a section or down at the top. Long sections scroll normally. Use Previous/Next buttons, keyboard arrows, or the mouse wheel at section boundaries. The reader remembers your location and uses the notebook's cached curriculum.
+- **Bookshelf (`/bookshelf`)** — the existing searchable terminal-based book reader.
+
+Progress is local to the browser, and no sign-in is needed. To run the study-mode tests with Node 22.6 or newer:
+
+```bash
+node --experimental-strip-types --test tests/study-modes.test.mjs
+npm run lint
+npm run build
+```
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

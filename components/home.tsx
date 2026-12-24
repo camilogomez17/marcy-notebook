@@ -1,6 +1,8 @@
 import Terminal from "@/components/terminal";
 
 const resources = [
+  { title: "Python Path", href: "/game", detail: "Swipe challenges" },
+  { title: "Study Reels", href: "/reels", detail: "Swipe through lessons" },
   { title: "Bookshelf", href: "/bookshelf" },
   { title: "GitHub", href: "https://github.com/repos?q=owner%3A%40me" },
   { title: "Vercel", href: "https://vercel.com/dashboard" },
