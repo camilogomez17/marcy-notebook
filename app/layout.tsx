@@ -1,8 +1,10 @@
 import Notebook from "@/components/notebook";
 import { version } from "@/lib/bundle";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "highlight.js/styles/github-dark.css";
 import "./globals.css";
+
+export const viewport: Viewport = { themeColor: "#080b09", viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: { default: "Marcy Notebook", template: "%s | Marcy Notebook" },

@@ -157,10 +157,12 @@ export default function LessonMarkdown({
   lesson,
   markdown,
   lessons,
+  fragment = false,
 }: {
   lesson: Topic;
   markdown: string;
   lessons: { has(slug: string): boolean };
+  fragment?: boolean;
 }) {
   const body = markdown
     .replace(/^> For the complete documentation index,[^\n]*\n\s*/, "")
@@ -187,6 +189,7 @@ export default function LessonMarkdown({
       skipHtml
       urlTransform={(value) => {
         try {
+          if (fragment && value.startsWith("#")) return lessonHref(lesson.slug) + value;
           return resolveUrl(value, lesson, lessons);
         } catch {
           return defaultUrlTransform(value);

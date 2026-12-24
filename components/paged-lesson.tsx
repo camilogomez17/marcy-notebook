@@ -321,6 +321,10 @@ export default function PagedLesson({
         </div>
         <span aria-hidden="true" className="min-w-[4ch] text-right">{progress}%</span>
       </div>
+      <div className="mobile-reader-turns" aria-label="Page controls">
+        <button onClick={() => turn(-1)} disabled={!previous && position.index === 0}>← Previous</button>
+        <button onClick={() => turn(1)} disabled={!next && position.index >= position.count - 1}>Next →</button>
+      </div>
       <ReaderPrompt slug={slug} page={page} turn={turn} speaking={speaking} toggleSpeech={toggleSpeech} />
     </>
   );
