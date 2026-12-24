@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
+import { useContext, useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import StudyNav from "./study-nav";
+import { Navigation } from "./navigation";
 import { challenges, freshRun, readRun, scoreRun, swipeChoice, type Run } from "@/lib/python-game";
 import { lessonHref } from "@/lib/notebook";
 
 const storageKey = "marcy-python-path-v1";
 
 export default function PythonGame() {
+  const { mobile } = useContext(Navigation);
   const [run, setRun] = useState<Run>(freshRun);
   const [ready, setReady] = useState(false);
   const [drag, setDrag] = useState(0);
@@ -97,7 +99,7 @@ export default function PythonGame() {
             {run.reviewing ? <div className={`game-feedback ${answer === card.correct ? "correct" : "incorrect"}`} role="status">
               <strong>{answer === card.correct ? "Correct! +10 XP" : "Not quite"}</strong>
               <p>Answer: {card.choices[card.correct]}</p><p>{card.explanation}</p>
-              <Link href={lessonHref(card.lesson)} prefetch={false}>Review lesson ↗</Link>
+              <Link href={mobile ? `/reels?lesson=${encodeURIComponent(card.lesson)}` : lessonHref(card.lesson)} prefetch={false}>Review lesson ↗</Link>
             </div> : <p className="game-gesture" aria-hidden="true">{drag < -25 ? `← ${card.choices[0]}` : drag > 25 ? `${card.choices[1]} →` : "← Swipe to choose →"}</p>}
           </article>
         </div>

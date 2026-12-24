@@ -4,9 +4,10 @@ import type { Bundle } from "@/lib/notebook";
 import { useRouter } from "next/navigation";
 export const Navigation = createContext<{
   data?: Bundle;
+  mobile: boolean;
   open: (href: string) => boolean;
   status: string[];
-}>({ open: () => false, status: [] });
+}>({ open: () => false, status: [], mobile: false });
 export function useNotebookRouter() {
   const router = useRouter();
   const { open } = useContext(Navigation);

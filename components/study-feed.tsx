@@ -6,6 +6,7 @@ import { Navigation } from "./navigation";
 import StudyNav from "./study-nav";
 import LessonMarkdown from "./lesson-markdown";
 import { lessonHref } from "@/lib/notebook";
+import { reelTarget } from "@/lib/mobile-study";
 import { reelsForBook, reelSwipeDirection } from "@/lib/study-reels";
 
 const storageKey = "marcy-reels-v1";
@@ -19,7 +20,7 @@ export default function StudyFeed() {
   const touch = useRef<{ x: number; y: number; top: boolean; bottom: boolean } | null>(null);
   const lastWheel = useRef(0);
   const books = useMemo(() => data?.books.filter(book => book.pages.length) ?? [], [data]);
-  const book = books.find(b => b.slug === cursor.book) ?? books.find(b => b.slug === "python") ?? books[0];
+  const book = books.find(b => b.slug === cursor.book) ?? books.find(b => b.pages.some(page => page.slug === cursor.lesson)) ?? books.find(b => b.slug === "python") ?? books[0];
   const reels = useMemo(() => book && data ? reelsForBook(book, data.bodies) : [], [book, data]);
   const lessons = useMemo(() => new Set(Object.keys(data?.bodies ?? {})), [data]);
   const matched = reels.findIndex(reel => reel.lesson.slug === cursor.lesson && reel.part === cursor.part);
@@ -30,10 +31,14 @@ export default function StudyFeed() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-        if (saved && typeof saved.book === "string" && typeof saved.lesson === "string" && Number.isInteger(saved.part) && saved.part >= 0) setCursor(saved);
-      } catch { /* no saved progress */ }
+      const target = reelTarget(location.search);
+      if (target) setCursor(target);
+      else {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+          if (saved && typeof saved.book === "string" && typeof saved.lesson === "string" && Number.isInteger(saved.part) && saved.part >= 0) setCursor(saved);
+        } catch { /* no saved progress */ }
+      }
       setReady(true);
     });
     return () => cancelAnimationFrame(frame);
@@ -44,10 +49,15 @@ export default function StudyFeed() {
   }, [ready, book, reel]);
   useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [reel]);
 
+  function chooseCursor(next: Cursor) {
+    // A direct lesson link is an entry point; after moving, reload resumes the new position.
+    if (reelTarget(location.search)) history.replaceState(history.state, "", "/reels");
+    setCursor(next);
+  }
   function go(target: number) {
     const next = reels[target];
     if (!next || !book) return;
-    setCursor({ book: book.slug, lesson: next.lesson.slug, part: next.part });
+    chooseCursor({ book: book.slug, lesson: next.lesson.slug, part: next.part });
   }
   function edges() {
     const el = scroller.current;
@@ -92,8 +102,8 @@ export default function StudyFeed() {
       <header className="study-heading"><div><p className="study-kicker">Marcy curriculum</p><h1>Study Reels</h1></div><Link href="/game" className="study-secondary" prefetch={false}>Practice →</Link></header>
       {ready && book && reel ? <>
         <div className="reel-selectors">
-          <label><span>Book</span><select value={book.slug} onChange={event => setCursor({ book: event.target.value, lesson: "", part: 0 })}>{books.map(b => <option value={b.slug} key={b.slug}>{b.title}</option>)}</select></label>
-          <label><span>Lesson</span><select value={reel.lesson.slug} onChange={event => setCursor({ book: book.slug, lesson: event.target.value, part: 0 })}>{book.pages.map(page => <option key={page.slug} value={page.slug}>{page.title}</option>)}</select></label>
+          <label><span>Book</span><select value={book.slug} onChange={event => chooseCursor({ book: event.target.value, lesson: "", part: 0 })}>{books.map(b => <option value={b.slug} key={b.slug}>{b.title}</option>)}</select></label>
+          <label><span>Lesson</span><select value={reel.lesson.slug} onChange={event => chooseCursor({ book: book.slug, lesson: event.target.value, part: 0 })}>{book.pages.map(page => <option key={page.slug} value={page.slug}>{page.title}</option>)}</select></label>
         </div>
         <div className="study-progress"><span>Section</span><progress value={index + 1} max={reels.length} /><span>{index + 1}/{reels.length}</span></div>
         <div className="reel-card" onTouchStart={startTouch} onTouchEnd={endTouch} onTouchCancel={() => { touch.current = null; }} onWheel={onWheel}>
@@ -104,7 +114,7 @@ export default function StudyFeed() {
               <LessonMarkdown lesson={reel.lesson} markdown={reel.markdown} lessons={lessons} fragment />
             </article>
           </div>
-          <div className="reel-card-footer"><Link href={lessonHref(reel.lesson.slug)} prefetch={false}>Full lesson ↗</Link><span aria-hidden="true">↑ Swipe up</span></div>
+          <div className="reel-card-footer"><Link href={lessonHref(reel.lesson.slug)} prefetch={false} className="desktop-study-link">Full lesson ↗</Link><span className="mobile-study-label">{book.title}</span><span aria-hidden="true">↑ Swipe up</span></div>
         </div>
         <div className="reel-controls"><button disabled={index === 0} onClick={() => go(index - 1)} aria-label="Previous section">↑ Previous</button><button disabled={index === reels.length - 1} onClick={() => go(index + 1)} aria-label="Next section">Next ↓</button></div>
         <p className="study-hint">{index === reels.length - 1 ? "Book complete. Choose a different book to continue." : "Swipe up at the bottom for the next section; swipe down at the top to go back."}</p>

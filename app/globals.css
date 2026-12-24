@@ -508,3 +508,29 @@ body:has(.book-reader) {
   .book-reader { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .reader-prompt a { min-height: 40px; display: inline-flex; align-items: center; }
 }
+
+/* Mobile has exactly two study modes; desktop retains the full notebook. */
+.mobile-study-label { display: none; }
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  [data-desktop-notebook], .book-reader { display: none !important; }
+  .study-screen .desktop-study-link { display: none; }
+  .study-screen .mobile-study-label { display: inline; }
+  .study-screen .study-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    order: 2;
+    flex: none;
+    margin: 12px 0 0;
+    border-bottom: none;
+    border-top: 1px solid var(--study-edge);
+    background: #080b09;
+  }
+  .study-screen .study-nav a:not(.desktop-study-link) {
+    min-height: 48px;
+    border-bottom: 0;
+    border-top: 2px solid transparent;
+  }
+  .study-screen .study-nav a[aria-current="page"] { border-top-color: var(--study-accent); }
+  .study-screen .reel-card-footer .mobile-study-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .study-screen .reel-card-footer { min-height: 44px; }
+}

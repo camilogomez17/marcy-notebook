@@ -72,7 +72,7 @@ export default function Terminal({ rows, shelf = false, query = "" }: Props) {
     </form>
   );
   return (
-    <main className={styles.screen}>
+    <main className={styles.screen} data-desktop-notebook>
       <div className={styles.wall}>
         <MatrixRain />
       </div>

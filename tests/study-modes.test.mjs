@@ -50,3 +50,18 @@ test("vertical swipe advances only from the appropriate content edge", () => {
   assert.equal(reelSwipeDirection(90, -30, bottom, bottom), 0);
   assert.equal(reelSwipeDirection(0, 20, top, top), 0);
 });
+
+test("mobile routing exposes the game and reels instead of desktop screens", async () => {
+  const { mobileStudyUrl, reelTarget } = await import("../lib/mobile-study.ts");
+  const origin = "https://notebook.example";
+  assert.equal(mobileStudyUrl(new URL("/", origin)).pathname, "/game");
+  assert.equal(mobileStudyUrl(new URL("/bookshelf?q=python", origin)).pathname, "/reels");
+  const lesson = mobileStudyUrl(new URL("/learn/python/example#key-terms", origin));
+  assert.equal(lesson.pathname, "/reels");
+  assert.deepEqual(reelTarget(lesson.search), { book: "", lesson: "python/example", part: 0 });
+  const book = mobileStudyUrl(new URL("/books/python", origin));
+  assert.deepEqual(reelTarget(book.search), { book: "python", lesson: "", part: 0 });
+  assert.equal(mobileStudyUrl(new URL("/game", origin)).pathname, "/game");
+  assert.equal(mobileStudyUrl(new URL("/reels?book=python", origin)).search, "?book=python");
+  assert.equal(reelTarget(""), null);
+});

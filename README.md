@@ -6,6 +6,8 @@ Mobile-first study modes for the Marcy Lab School curriculum:
 - **Study Reels (`/reels`)** — select a book and lesson, then swipe up at the bottom of a section or down at the top. Long sections scroll normally. Use Previous/Next buttons, keyboard arrows, or the mouse wheel at section boundaries. The reader remembers your location and uses the notebook's cached curriculum.
 - **Bookshelf (`/bookshelf`)** — the existing searchable terminal-based book reader.
 
+On phones, touch-first tablets, and narrow windows, the notebook opens directly into Python Path and only Python Path and Study Reels are available. Direct bookshelf or lesson links open the matching Reels view. Desktop retains the terminal and bookshelf.
+
 Progress is local to the browser, and no sign-in is needed. To run the study-mode tests with Node 22.6 or newer:
 
 ```bash
