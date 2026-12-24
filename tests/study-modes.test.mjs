@@ -89,3 +89,18 @@ test("shared reel links restore the exact lesson part", async () => {
   assert.equal(reelTarget("?lesson=example&part=-4").part, 0);
   assert.equal(reelTarget("?lesson=example&part=hello").part, 0);
 });
+
+test("page counts and turns follow real section boundaries without skipping content", async () => {
+  const { reelPageCount, clampReelScreen, nextReelScreen } = await import("../lib/study-reels.ts");
+  assert.equal(reelPageCount(0, 320), 1);
+  assert.equal(reelPageCount(640, 320), 3);
+  assert.equal(reelPageCount(639.5, 320), 3);
+  assert.equal(reelPageCount(20, 0), 1);
+  assert.equal(clampReelScreen(Number.MAX_SAFE_INTEGER, 4), 3);
+  assert.deepEqual(nextReelScreen(0, 0, 3, 4, 1), { section: 0, screen: 1 });
+  assert.deepEqual(nextReelScreen(0, 2, 3, 4, 1), { section: 1, screen: 0 });
+  assert.deepEqual(nextReelScreen(2, 0, 3, 4, -1), { section: 1, screen: Number.MAX_SAFE_INTEGER });
+  assert.deepEqual(nextReelScreen(2, 2, 3, 4, -1), { section: 2, screen: 1 });
+  assert.equal(nextReelScreen(0, 0, 3, 4, -1), null);
+  assert.equal(nextReelScreen(3, 2, 3, 4, 1), null);
+});

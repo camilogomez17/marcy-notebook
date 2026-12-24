@@ -635,3 +635,103 @@ body:has(.book-reader) {
   .reel-screen .reel-content { padding-block: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .reel-screen .reel-enter-up, .reel-screen .reel-enter-down { animation: none; } }
+
+/* Full-viewport, measured Reels pages. The browser fragments text at real line boundaries. */
+body:has(.reel-paginated-screen) { overflow: hidden; }
+.study-screen.reel-screen.reel-paginated-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  padding: 0;
+  gap: 0;
+  background: #080d0a;
+}
+.reel-paginated-screen:fullscreen { width: 100%; height: 100%; max-height: none; }
+.reel-paginated-screen .reel-shell { width: min(100%, 64rem); min-height: 0; gap: 0; }
+.reel-paginated-screen .study-nav { margin: 0; width: min(100%, 64rem); }
+.reel-paginated-screen .reel-topbar { min-height: 45px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); flex: none; }
+.reel-paginated-screen .reel-topbar h1 { font-size: 1.25rem; }
+.reel-paginated-screen .reel-top-actions { gap: 2px; }
+.reel-paginated-screen .reel-top-button { min-width: 44px; min-height: 44px; padding: 3px; }
+.reel-paginated-screen .reel-top-button[aria-pressed="true"] { color: var(--reel-accent); }
+.reel-paginated-screen .reel-mobile-action { display: none; }
+.reel-paginated-screen .reel-meter { padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); height: 4px; }
+.reel-paginated-screen .reel-meter progress { height: 2px; border-radius: 0; }
+.reel-paginated-screen .reel-meter-label { display: none; }
+.reel-paginated-screen .reel-stage { min-height: 0; flex: 1; border-radius: 0; background: #080d0a; gap: 0; grid-template-columns: minmax(0, 1fr) 58px; }
+.reel-pager-stack { position: relative; min-width: 0; min-height: 0; margin: 8px 14px 4px; }
+.reel-pages { position: absolute; inset: 0; min-width: 0; min-height: 0; container-type: size; visibility: hidden; pointer-events: none; }
+.reel-pages[data-active="true"] { visibility: visible; pointer-events: auto; }
+.reel-page-viewport { position: relative; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pinch-zoom; scrollbar-width: none; outline-offset: -2px !important; }
+.reel-page-viewport::-webkit-scrollbar { display: none; }
+.reel-screen .reel-article.reel-column-content {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  columns: 1;
+  column-gap: 16px;
+  column-fill: auto;
+  overflow: visible;
+  font: 400 clamp(.94rem, 3.7vw, 1.08rem)/1.51 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e7f1eb;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  animation: none;
+  orphans: 1;
+  widows: 1;
+}
+.reel-column-content .reading-body, .reel-column-content .article-text { display: block; height: auto; min-width: 0; overflow: visible; }
+.reel-column-content .article-text > * + * { margin-top: .65em; }
+.reel-column-content .article-text :is(h1,h2,h3,h4,h5,h6) { break-after: avoid-column; break-inside: avoid-column; }
+.reel-screen .reel-column-content .article-text :is(h1,h2,h3,h4,h5,h6) { font-size: clamp(1.14rem, 4.4vw, 1.55rem); line-height: 1.36; }
+.reel-column-content .article-text :is(ul,ol) { padding-left: 1.3em; }
+.reel-column-content .article-text li + li { margin-top: .22em; }
+.reel-column-content :is(p,li,blockquote,ul,ol) { break-inside: auto; }
+.reel-screen .reel-column-content img { display: block; max-width: 100%; max-height: 82cqh; width: auto; height: auto; object-fit: contain; break-inside: avoid-column; }
+.reel-screen .reel-column-content .code-block { break-inside: auto; margin: .6em 0; overflow: visible; border-radius: 5px; box-decoration-break: clone; }
+.reel-screen .reel-column-content .code-block-bar { break-after: avoid-column; padding: 2px 7px; }
+.reel-screen .reel-column-content .code-block-bar button { min-height: 36px; }
+.reel-screen .reel-column-content .code-block pre { margin: 0; padding: 7px; overflow: visible; font: .79rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: break-spaces; overflow-wrap: anywhere; break-inside: auto; }
+.reel-screen .reel-column-content .code-block pre code { display: inline; white-space: break-spaces; overflow-wrap: anywhere; padding: 0; }
+.reel-screen .reel-column-content table { display: table; width: 100%; max-width: 100%; table-layout: fixed; overflow: visible; font-size: .82em; }
+.reel-screen .reel-column-content :is(th,td) { overflow-wrap: anywhere; padding: .25em .35em; }
+.reel-screen .reel-column-content :is(tr,td,th,tbody,thead) { break-inside: auto; }
+.reel-screen .reel-column-content thead { break-after: avoid-column; }
+.reel-page-end { display: block; width: 0; height: 0; margin: 0; padding: 0; }
+.reel-page-spacer { position: absolute; inset: 0 auto auto 0; height: 1px; pointer-events: none; }
+.reel-paginated-screen .reel-caption { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; min-height: 46px; padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); border-top: 1px solid #253129; touch-action: pinch-zoom; }
+.reel-caption-info { flex: 1; min-width: 0; }
+.reel-paginated-screen .reel-caption h2 { font-size: .93rem; line-height: 1.22; overflow-wrap: anywhere; }
+.reel-paginated-screen .reel-caption-top { font-size: .67rem; line-height: 1.3; gap: 2px 10px; }
+.reel-caption-turns { display: none; flex: none; }
+.reel-caption-turns button { display: grid; place-items: center; min-height: 44px; width: 44px; color: var(--reel-accent); cursor: pointer; }
+.reel-caption-turns button:disabled { opacity: .28; cursor: default; }
+.reel-caption-turns svg { width: 23px; height: 23px; }
+.reel-paginated-screen .reel-full-lesson { color: var(--reel-accent); font-size: .72rem; text-decoration: underline; white-space: nowrap; }
+.reel-paginated-screen .reel-notice { bottom: 64px; }
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  .reel-paginated-screen .reel-shell { width: 100%; }
+  .reel-paginated-screen .reel-topbar { padding-top: env(safe-area-inset-top); }
+  .reel-paginated-screen .reel-topbar h1 { font-size: 1.12rem; }
+  .reel-paginated-screen .reel-top-button span { font-size: .61rem; }
+  .reel-paginated-screen .reel-mobile-action { display: flex; }
+  .reel-paginated-screen .reel-stage { grid-template-columns: minmax(0, 1fr); }
+  .reel-paginated-screen .reel-action-rail { display: none; }
+  .reel-pager-stack { margin: 6px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); }
+  .reel-paginated-screen .reel-caption h2 { font-size: .88rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .reel-paginated-screen .reel-caption .reel-book-name { display: none; }
+  .reel-caption-turns { display: flex; }
+  .study-screen.reel-paginated-screen .study-nav { padding-bottom: env(safe-area-inset-bottom); }
+  .study-screen.reel-paginated-screen .study-nav a:not(.desktop-study-link) { min-height: 44px; }
+}
+@media (max-height: 440px) {
+  .reel-paginated-screen .reel-topbar { min-height: 42px; }
+  .reel-paginated-screen .reel-top-button { min-height: 42px; }
+  .reel-paginated-screen .reel-caption { min-height: 42px; }
+}

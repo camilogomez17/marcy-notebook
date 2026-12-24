@@ -1,32 +1,36 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useRef, useState, type TouchEvent, type WheelEvent, type KeyboardEvent } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type TouchEvent, type WheelEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { Navigation } from "./navigation";
 import StudyNav from "./study-nav";
-import LessonMarkdown from "./lesson-markdown";
+import ReelPages from "./reel-pages";
 import ReelIcon from "./reel-icon";
 import { lessonHref } from "@/lib/notebook";
 import { reelTarget, reelSectionUrl } from "@/lib/mobile-study";
-import { reelsForBook, reelSwipeDirection, findReelIndex, readReelBookmarks, toggleReelBookmark, reelPositionKey, type ReelPosition, type ReelBookmark } from "@/lib/study-reels";
+import { reelsForBook, reelSwipeDirection, findReelIndex, readReelBookmarks, toggleReelBookmark, reelPositionKey, clampReelScreen, nextReelScreen, type ReelPosition, type ReelBookmark } from "@/lib/study-reels";
 
 const storageKey = "marcy-reels-v1";
 const bookmarksKey = "marcy-reels-bookmarks-v1";
 type Panel = "browse" | "saved" | "share";
+type ReadingCursor = ReelPosition & { screen?: number };
+const bothEdges = { top: true, bottom: true };
 
 export default function StudyFeed() {
   const { data, status } = useContext(Navigation);
-  const [cursor, setCursor] = useState<ReelPosition>({ book: "python", lesson: "", part: 0 });
+  const [cursor, setCursor] = useState<ReadingCursor>({ book: "python", lesson: "", part: 0, screen: 0 });
   const [bookmarks, setBookmarks] = useState<ReelBookmark[]>([]);
   const [ready, setReady] = useState(false);
-  const [direction, setDirection] = useState<"up" | "down" | "none">("none");
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
   const [panel, setPanel] = useState<Panel>("browse");
   const [notice, setNotice] = useState("");
   const [shareLink, setShareLink] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const shareField = useRef<HTMLInputElement>(null);
-  const scroller = useRef<HTMLDivElement>(null);
-  const touch = useRef<{ x: number; y: number; top: boolean; bottom: boolean; outsideContent: boolean } | null>(null);
+  const main = useRef<HTMLElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const lastWheel = useRef(0);
   const books = useMemo(() => data?.books.filter(book => book.pages.length) ?? [], [data]);
   const book = books.find(b => b.slug === cursor.book) ?? books.find(b => b.pages.some(page => page.slug === cursor.lesson)) ?? books.find(b => b.slug === "python") ?? books[0];
@@ -38,6 +42,12 @@ export default function StudyFeed() {
   const partCount = reels.filter(item => item.lesson.slug === reel?.lesson.slug).length;
   const currentBookmark: ReelBookmark | null = book && reel ? { book: book.slug, lesson: reel.lesson.slug, part: reel.part, title: reel.lesson.title, bookTitle: book.title } : null;
   const saved = currentBookmark !== null && bookmarks.some(item => reelPositionKey(item) === reelPositionKey(currentBookmark));
+  const currentId = currentBookmark ? reelPositionKey(currentBookmark) : "";
+  const count = counts[currentId] ?? 1;
+  const screen = clampReelScreen(cursor.screen ?? 0, count);
+  const activeSectionCount = counts[currentId];
+  const canPrevious = index > 0 || screen > 0;
+  const canNext = index < reels.length - 1 || screen < count - 1;
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -46,7 +56,7 @@ export default function StudyFeed() {
       try {
         if (!target) {
           const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-          if (saved && typeof saved.book === "string" && typeof saved.lesson === "string" && Number.isInteger(saved.part) && saved.part >= 0) setCursor(saved);
+          if (saved && typeof saved.book === "string" && typeof saved.lesson === "string" && Number.isInteger(saved.part) && saved.part >= 0) setCursor({ ...saved, screen: Number.isSafeInteger(saved.screen) && saved.screen >= 0 ? saved.screen : 0 });
         }
       } catch { /* start without a saved reading position */ }
       try { setBookmarks(readReelBookmarks(localStorage.getItem(bookmarksKey))); }
@@ -56,68 +66,76 @@ export default function StudyFeed() {
     return () => cancelAnimationFrame(frame);
   }, []);
   useEffect(() => {
-    if (!ready || !book || !reel) return;
-    try { localStorage.setItem(storageKey, JSON.stringify({ book: book.slug, lesson: reel.lesson.slug, part: reel.part })); } catch { /* continue without storage */ }
-  }, [ready, book, reel]);
+    if (!ready || !book || !reel || activeSectionCount === undefined) return;
+    try { localStorage.setItem(storageKey, JSON.stringify({ book: book.slug, lesson: reel.lesson.slug, part: reel.part, screen })); } catch { /* continue without storage */ }
+  }, [ready, book, reel, screen, activeSectionCount]);
   useEffect(() => {
     if (!ready) return;
     try { localStorage.setItem(bookmarksKey, JSON.stringify(bookmarks)); } catch { /* save for this tab only */ }
   }, [bookmarks, ready]);
-  useEffect(() => { if (scroller.current) scroller.current.scrollTop = 0; }, [reel]);
+  useEffect(() => {
+    function update() {
+      setCanFullscreen(Boolean(document.fullscreenEnabled && main.current?.requestFullscreen));
+      setFullscreen(document.fullscreenElement === main.current);
+    }
+    const frame = requestAnimationFrame(update);
+    document.addEventListener("fullscreenchange", update);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("fullscreenchange", update); };
+  }, []);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(""), 2600);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  function chooseCursor(next: ReelPosition, slide: "up" | "down" | "none" = "none") {
+  function chooseCursor(next: ReadingCursor) {
     if (reelTarget(location.search)) history.replaceState(history.state, "", "/reels");
-    setDirection(slide);
     setNotice("");
     setCursor(next);
   }
-  function go(target: number) {
-    const next = reels[target];
-    if (!next || !book) return;
-    chooseCursor({ book: book.slug, lesson: next.lesson.slug, part: next.part }, target > index ? "up" : "down");
+  const onMeasure = useCallback((id: string, pages: number) => {
+    setCounts(current => current[id] === pages ? current : { ...current, [id]: pages });
+  }, []);
+  const onScreen = useCallback((page: number) => {
+    setCursor(current => current.screen === page ? current : { ...current, screen: page });
+  }, []);
+  function turn(direction: -1 | 1) {
+    if (!book || activeSectionCount === undefined) return;
+    const target = nextReelScreen(index, screen, count, reels.length, direction);
+    if (!target) return;
+    const next = reels[target.section];
+    if (next) chooseCursor({ book: book.slug, lesson: next.lesson.slug, part: next.part, screen: target.screen });
   }
-  function edges() {
-    const el = scroller.current;
-    return { top: !el || el.scrollTop <= 3, bottom: !el || el.scrollHeight - el.clientHeight - el.scrollTop <= 3 };
-  }
-  function startTouch(event: TouchEvent<HTMLDivElement>) {
+  function startTouch(event: TouchEvent<HTMLElement>) {
     if (event.touches.length !== 1 || (event.target instanceof Element && event.target.closest("a, button, input, select"))) { touch.current = null; return; }
     const finger = event.touches[0];
-    const outsideContent = !(event.target instanceof Node && scroller.current?.contains(event.target));
-    touch.current = { x: finger.clientX, y: finger.clientY, outsideContent, ...(outsideContent ? { top: true, bottom: true } : edges()) };
+    touch.current = { x: finger.clientX, y: finger.clientY };
   }
-  function endTouch(event: TouchEvent<HTMLDivElement>) {
+  function endTouch(event: TouchEvent<HTMLElement>) {
     const start = touch.current; touch.current = null;
     if (!start || event.touches.length || window.getSelection()?.type === "Range") return;
     const finger = event.changedTouches[0];
     if (!finger) return;
-    const dy = finger.clientY - start.y, dx = finger.clientX - start.x;
-    const swipe = reelSwipeDirection(dx, dy, start, start.outsideContent ? { top: true, bottom: true } : edges());
-    if (swipe) go(index + swipe);
+    const swipe = reelSwipeDirection(finger.clientX - start.x, finger.clientY - start.y, bothEdges, bothEdges);
+    if (swipe) turn(swipe);
   }
-  function onWheel(event: WheelEvent<HTMLDivElement>) {
+  function onWheel(event: WheelEvent<HTMLElement>) {
     if (event.ctrlKey || Math.abs(event.deltaY) < 18 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    const outsideContent = !(event.target instanceof Node && scroller.current?.contains(event.target));
-    const edge = outsideContent ? { top: true, bottom: true } : edges();
     const now = Date.now();
-    const idle = now - lastWheel.current > 350;
+    const idle = now - lastWheel.current > 220;
     lastWheel.current = now;
-    if (!idle) return;
-    if (event.deltaY > 0 && edge.bottom) go(index + 1);
-    if (event.deltaY < 0 && edge.top) go(index - 1);
+    if (idle) turn(event.deltaY > 0 ? 1 : -1);
   }
   function key(event: KeyboardEvent<HTMLElement>) {
     if (event.repeat || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || (event.target instanceof Element && event.target.closest("button, a, select, input, dialog"))) return;
-    const edge = edges();
-    if ((event.key === "ArrowDown" || event.key === "PageDown") && edge.bottom) { event.preventDefault(); go(index + 1); }
-    if ((event.key === "ArrowUp" || event.key === "PageUp") && edge.top) { event.preventDefault(); go(index - 1); }
-    if (event.key === "ArrowRight") { event.preventDefault(); go(index + 1); }
-    if (event.key === "ArrowLeft") { event.preventDefault(); go(index - 1); }
+    if (["ArrowDown", "PageDown", "ArrowRight"].includes(event.key)) { event.preventDefault(); turn(1); }
+    if (["ArrowUp", "PageUp", "ArrowLeft"].includes(event.key)) { event.preventDefault(); turn(-1); }
+  }
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === main.current) await document.exitFullscreen();
+      else await main.current?.requestFullscreen();
+    } catch { setNotice("Fullscreen not available in this browser"); }
   }
   function openPanel(next: Panel) {
     setPanel(next);
@@ -145,39 +163,44 @@ export default function StudyFeed() {
     catch { shareField.current?.focus(); shareField.current?.select(); }
   }
 
-  return <main className="study-screen reel-screen">
+  return <main ref={main} className="study-screen reel-screen reel-paginated-screen">
     <StudyNav mode="reels" />
     <section className="study-shell reel-shell" onKeyDown={key} aria-label="Study reels">
       <header className="reel-topbar">
-        <h1>Marcy<span> / Reels</span></h1>
+        <h1>Reels</h1>
         <div className="reel-top-actions">
-          <button className="reel-top-button" onClick={() => openPanel("saved")} aria-label={`Saved sections (${bookmarks.length})`}><ReelIcon name="bookmark"/><span>Saved</span></button>
+          <button className="reel-top-button reel-mobile-action" onClick={toggleSave} disabled={!currentBookmark} aria-pressed={saved} aria-label={saved ? "Remove saved section" : "Save section"}><ReelIcon name="bookmark" filled={saved}/><span>{saved ? "Saved" : "Save"}</span></button>
+          <button className="reel-top-button reel-mobile-action" onClick={() => void share()} disabled={!currentBookmark} aria-label="Share section"><ReelIcon name="share"/><span>Share</span></button>
+          <button className="reel-top-button" onClick={() => openPanel("saved")} aria-label={`Saved sections (${bookmarks.length})`}><ReelIcon name="collection"/><span>Saved</span></button>
           <button className="reel-top-button" onClick={() => openPanel("browse")} disabled={!book} aria-label="Browse curriculum"><ReelIcon name="browse"/><span>Browse</span></button>
+          {canFullscreen && <button className="reel-top-button" onClick={() => void toggleFullscreen()} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}><ReelIcon name={fullscreen ? "collapse" : "expand"}/><span>{fullscreen ? "Exit" : "Expand"}</span></button>}
         </div>
       </header>
       {ready && book && reel ? <>
         <div className="reel-meter">
           <progress value={index + 1} max={reels.length} aria-label="Book progress" />
-          <span>{index + 1}/{reels.length}</span>
+          <span className="reel-meter-label">{index + 1}/{reels.length}</span>
         </div>
         <div className="reel-stage" onTouchStart={startTouch} onTouchEnd={endTouch} onTouchCancel={() => { touch.current = null; }} onWheel={onWheel}>
-          <div className="reel-content" ref={scroller} tabIndex={0} aria-label="Lesson content; scroll to read, swipe at the edge to change section">
-            <article key={`${book.slug}:${reel.lesson.slug}:${reel.part}`} className={`markdown reel-article reel-enter-${direction}`}>
-              <LessonMarkdown lesson={reel.lesson} markdown={reel.markdown} lessons={lessons} fragment />
-            </article>
+          <div className="reel-pager-stack">
+            {reels.slice(Math.max(0, index - 1), index + 2).map(item => {
+              const id = reelPositionKey({ book: book.slug, lesson: item.lesson.slug, part: item.part });
+              const active = item === reel;
+              return <ReelPages key={id} id={id} reel={item} lessons={lessons} active={active} requested={active ? cursor.screen ?? 0 : 0} onMeasure={onMeasure} onScreen={onScreen} />;
+            })}
           </div>
           <aside className="reel-action-rail" aria-label="Section actions">
             <button className="reel-action" onClick={toggleSave} aria-pressed={saved} aria-label={saved ? "Remove saved section" : "Save section"}><span className="reel-action-icon"><ReelIcon name="bookmark" filled={saved}/></span><span>{saved ? "Saved" : "Save"}</span></button>
             <button className="reel-action" onClick={() => void share()} aria-label="Share section"><span className="reel-action-icon"><ReelIcon name="share"/></span><span>Share</span></button>
             <div className="reel-action-divider" />
-            <button className="reel-action reel-turn" disabled={index === 0} onClick={() => go(index - 1)} aria-label="Previous section"><span className="reel-action-icon"><ReelIcon name="up"/></span><span>Prev</span></button>
-            <button className="reel-action reel-turn" disabled={index === reels.length - 1} onClick={() => go(index + 1)} aria-label="Next section"><span className="reel-action-icon"><ReelIcon name="down"/></span><span>Next</span></button>
+            <button className="reel-action reel-turn" disabled={!canPrevious} onClick={() => turn(-1)} aria-label="Previous page"><span className="reel-action-icon"><ReelIcon name="up"/></span><span>Prev</span></button>
+            <button className="reel-action reel-turn" disabled={!canNext} onClick={() => turn(1)} aria-label="Next page"><span className="reel-action-icon"><ReelIcon name="down"/></span><span>Next</span></button>
           </aside>
         </div>
         <footer className="reel-caption" onTouchStart={startTouch} onTouchEnd={endTouch} onTouchCancel={() => { touch.current = null; }} onWheel={onWheel}>
-          <div className="reel-caption-top"><span className="reel-book-name">{book.title}</span><span className="reel-part">{reel.part + 1}/{partCount} · Lesson {lessonIndex + 1}/{book.pages.length}</span></div>
-          <h2>{reel.lesson.title}</h2>
-          <div className="reel-caption-bottom"><span>{index === reels.length - 1 ? "Book complete" : "↑ Swipe for the next section"}</span><Link href={lessonHref(reel.lesson.slug)} prefetch={false} className="desktop-study-link">Full lesson ↗</Link></div>
+          <div className="reel-caption-info"><h2>{reel.lesson.title}</h2><div className="reel-caption-top"><span>Page {screen + 1}/{count} · Section {reel.part + 1}/{partCount}</span><span className="reel-book-name">{book.title} · Lesson {lessonIndex + 1}/{book.pages.length}</span></div></div>
+          <div className="reel-caption-turns"><button disabled={!canPrevious} aria-label="Previous page" onClick={() => turn(-1)}><ReelIcon name="up"/></button><button disabled={!canNext} aria-label="Next page" onClick={() => turn(1)}><ReelIcon name="down"/></button></div>
+          <Link href={lessonHref(reel.lesson.slug)} prefetch={false} className="desktop-study-link reel-full-lesson">Full lesson ↗</Link>
         </footer>
         {notice && <div className="reel-notice" role="status">{notice}</div>}
       </> : <div className="study-empty" role="status"><p>{status.some(line => line.includes("unavailable")) && !data ? "Curriculum couldn’t be loaded." : "Loading the curriculum…"}</p>{status.some(line => line.includes("unavailable")) && !data && <button className="study-primary" onClick={() => location.reload()}>Retry</button>}</div>}

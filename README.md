@@ -3,7 +3,7 @@
 Mobile-first study modes for the Marcy Lab School curriculum:
 
 - **Python Path (`/game`)** — swipe a challenge card left or right, or choose an answer button. Each answer has feedback and a linked curriculum lesson; XP, accuracy, streak and progress are saved in the browser.
-- **Study Reels (`/reels`)** — read in a full-screen vertical feed, browse the curriculum from the top panel, and swipe up at the bottom of a section or down at the top. Save individual sections to your local bookmarks and share a link to the exact section. Long sections scroll normally. Use Previous/Next buttons, keyboard arrows, or the mouse wheel at section boundaries. The reader remembers your location and uses the notebook's cached curriculum.
+- **Study Reels (`/reels`)** — read in a full-screen vertical feed, browse the curriculum from the top panel, and swipe up or down anywhere in the reading area to turn a viewport-sized page. Save individual sections to your local bookmarks and share a link to the exact section. Long sections automatically paginate at line boundaries, with no inner reading scroll. Adjacent sections are pre-rendered. Use Previous/Next buttons, keyboard arrows, or the mouse wheel to turn pages. The reader remembers your location and uses the notebook's cached curriculum.
 - **Bookshelf (`/bookshelf`)** — the existing searchable terminal-based book reader.
 
 On phones, touch-first tablets, and narrow windows, the notebook opens directly into Python Path and only Python Path and Study Reels are available. Direct bookshelf or lesson links open the matching Reels view. Desktop retains the terminal and bookshelf.

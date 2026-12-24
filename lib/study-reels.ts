@@ -77,3 +77,24 @@ export function toggleReelBookmark(bookmarks: ReelBookmark[], bookmark: ReelBook
     ? bookmarks.filter(value => reelPositionKey(value) !== key)
     : [bookmark, ...bookmarks];
 }
+
+/** The end marker sits in the last CSS column of the paginated section. */
+export function reelPageCount(endOffset: number, stride: number) {
+  if (!Number.isFinite(endOffset) || !Number.isFinite(stride) || stride <= 0) return 1;
+  return Math.max(1, Math.floor((endOffset + 1) / stride) + 1);
+}
+
+export function clampReelScreen(screen: number, count: number) {
+  if (!Number.isFinite(screen)) return 0;
+  return Math.max(0, Math.min(Math.max(1, count) - 1, Math.floor(screen)));
+}
+
+/** A page turn stays in the section until its last/first page, then crosses the section boundary. */
+export function nextReelScreen(section: number, screen: number, count: number, sections: number, direction: -1 | 1) {
+  const page = clampReelScreen(screen, count);
+  if (direction === 1 && page < count - 1) return { section, screen: page + 1 };
+  if (direction === -1 && page > 0) return { section, screen: page - 1 };
+  if (direction === 1 && section < sections - 1) return { section: section + 1, screen: 0 };
+  if (direction === -1 && section > 0) return { section: section - 1, screen: Number.MAX_SAFE_INTEGER };
+  return null;
+}
