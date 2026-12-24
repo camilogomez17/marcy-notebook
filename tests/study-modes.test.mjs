@@ -65,3 +65,27 @@ test("mobile routing exposes the game and reels instead of desktop screens", asy
   assert.equal(mobileStudyUrl(new URL("/reels?book=python", origin)).search, "?book=python");
   assert.equal(reelTarget(""), null);
 });
+
+test("bookmarks save individual sections, deduplicate and remove the right section", async () => {
+  const { readReelBookmarks, toggleReelBookmark, findReelIndex } = await import("../lib/study-reels.ts");
+  const base = { book: "python", lesson: "example", title: "Example", bookTitle: "Python" };
+  const first = { ...base, part: 0 }, second = { ...base, part: 1 };
+  assert.deepEqual(toggleReelBookmark([], first), [first]);
+  assert.deepEqual(toggleReelBookmark([first], second), [second, first]);
+  assert.deepEqual(toggleReelBookmark([second, first], first), [second]);
+  assert.deepEqual(readReelBookmarks(JSON.stringify([first, first, second, { ...base, part: -1 }, null])), [first, second]);
+  assert.deepEqual(readReelBookmarks("broken json"), []);
+  const reels = [{ lesson: { slug: "other" }, part: 0 }, { lesson: { slug: "example" }, part: 0 }, { lesson: { slug: "example" }, part: 1 }];
+  assert.equal(findReelIndex(reels, second), 2);
+  assert.equal(findReelIndex(reels, { ...first, part: 99 }), 1);
+});
+
+test("shared reel links restore the exact lesson part", async () => {
+  const { reelSectionUrl, reelTarget } = await import("../lib/mobile-study.ts");
+  const position = { book: "python", lesson: "module/example", part: 4 };
+  const url = new URL(reelSectionUrl("https://notebook.example", position));
+  assert.equal(url.pathname, "/reels");
+  assert.deepEqual(reelTarget(url.search), position);
+  assert.equal(reelTarget("?lesson=example&part=-4").part, 0);
+  assert.equal(reelTarget("?lesson=example&part=hello").part, 0);
+});

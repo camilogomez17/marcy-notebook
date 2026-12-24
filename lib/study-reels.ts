@@ -42,3 +42,38 @@ export function reelSwipeDirection(dx: number, dy: number, start: Edges, end: Ed
   if (dy > 0 && start.top && end.top) return -1;
   return 0;
 }
+
+export type ReelPosition = { book: string; lesson: string; part: number };
+export type ReelBookmark = ReelPosition & { title: string; bookTitle: string };
+
+export function reelPositionKey(position: ReelPosition) {
+  return `${position.book}:${position.lesson}:${position.part}`;
+}
+
+export function findReelIndex(reels: Reel[], position: ReelPosition) {
+  const exact = reels.findIndex(reel => reel.lesson.slug === position.lesson && reel.part === position.part);
+  if (exact >= 0) return exact;
+  return Math.max(0, reels.findIndex(reel => reel.lesson.slug === position.lesson));
+}
+
+export function readReelBookmarks(raw: string | null): ReelBookmark[] {
+  try {
+    const values: unknown = JSON.parse(raw ?? "[]");
+    if (!Array.isArray(values)) return [];
+    const seen = new Set<string>();
+    return values.filter((value): value is ReelBookmark => {
+      if (!value || typeof value.book !== "string" || typeof value.lesson !== "string" || !Number.isInteger(value.part) || value.part < 0 || typeof value.title !== "string" || typeof value.bookTitle !== "string") return false;
+      const key = reelPositionKey(value);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  } catch { return []; }
+}
+
+export function toggleReelBookmark(bookmarks: ReelBookmark[], bookmark: ReelBookmark): ReelBookmark[] {
+  const key = reelPositionKey(bookmark);
+  return bookmarks.some(value => reelPositionKey(value) === key)
+    ? bookmarks.filter(value => reelPositionKey(value) !== key)
+    : [bookmark, ...bookmarks];
+}

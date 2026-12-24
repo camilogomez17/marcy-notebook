@@ -24,5 +24,15 @@ export function reelTarget(search: string): { book: string; lesson: string; part
   const params = new URLSearchParams(search);
   const book = params.get("book") ?? "";
   const lesson = params.get("lesson") ?? "";
-  return book || lesson ? { book, lesson, part: 0 } : null;
+  const partValue = params.get("part");
+  const part = partValue && /^\d+$/.test(partValue) && Number.isSafeInteger(Number(partValue)) ? Number(partValue) : 0;
+  return book || lesson ? { book, lesson, part } : null;
+}
+
+export function reelSectionUrl(origin: string, position: { book: string; lesson: string; part: number }) {
+  const url = new URL("/reels", origin);
+  url.searchParams.set("book", position.book);
+  url.searchParams.set("lesson", position.lesson);
+  url.searchParams.set("part", String(position.part));
+  return url.href;
 }
